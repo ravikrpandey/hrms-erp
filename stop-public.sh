@@ -17,15 +17,13 @@ echo "========================================================================"
 echo "🛑 Stopping Kiran Automation HRMS Public Deployment..."
 echo "========================================================================"
 
-# 1. Stop Public Tunnels in PM2
+# 1. Stop Cloudflare Tunnel
 if command -v pm2 >/dev/null 2>&1; then
-  echo "[1/3] Terminating public tunnels in PM2..."
-  pm2 delete ngrok-tunnel >/dev/null 2>&1 || true
+  echo "[1/3] Terminating Cloudflare Tunnel in PM2..."
   pm2 delete cloudflare-tunnel >/dev/null 2>&1 || true
 fi
-pkill -f "ngrok" 2>/dev/null || true
-pkill -f "cloudflared" 2>/dev/null || true
-echo "✔ Public tunnels stopped."
+pkill -f "cloudflared tunnel" 2>/dev/null || true
+echo "✔ Cloudflare Tunnel stopped."
 
 # 2. Stop Node.js Backend PM2 Process
 if command -v pm2 >/dev/null 2>&1; then
