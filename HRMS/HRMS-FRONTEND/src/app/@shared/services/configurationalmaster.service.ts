@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subject, map } from 'rxjs';
+import { Observable, Subject, catchError, map, of } from 'rxjs';
 import { environment } from 'src/app/environments/environment';
 
 const databaseKey: any = environment.serverUrl;
@@ -2054,9 +2054,63 @@ export class ConfigurationalmasterService {
   }
 
   getAllArea_active(data: any): Observable<any> {
-    console.log('datadatadata', data);
-
     return this.http.post(routes.department.getAllArea_active(), data);
+  }
+
+  getSubDepartmentsByDepartment(depId: any): Observable<any[]> {
+    if (!depId) {
+      return of([]);
+    }
+    return this.getAllArea_active({ dep_id: depId }).pipe(
+      map((res: any) => (Array.isArray(res?.data) ? res.data : [])),
+      catchError(() => of([]))
+    );
+  }
+
+  /** Populates sub-department dropdown state safely and guards against stale async responses. */
+  loadSubDepartments(
+    target: {
+      activeAreaDepId: any;
+      areaList: any[];
+      subDepartmentArray1: any[];
+      subDepartmentArray2: any[];
+      isLoadingSubDepartments: boolean;
+      basicForm: any;
+    },
+    depId: any,
+    selectedAreaId: any = null,
+    showOnlySelected: boolean = false
+  ): void {
+    target.activeAreaDepId = depId;
+    target.areaList = [];
+    target.subDepartmentArray1 = [];
+    target.subDepartmentArray2 = [];
+
+    if (!selectedAreaId) {
+      target.basicForm.patchValue({ area_id: null });
+    }
+
+    if (!depId) {
+      target.isLoadingSubDepartments = false;
+      return;
+    }
+
+    target.isLoadingSubDepartments = true;
+    this.getSubDepartmentsByDepartment(depId).subscribe((fullAreaList: any[]) => {
+      if (target.activeAreaDepId !== depId) {
+        return;
+      }
+      target.isLoadingSubDepartments = false;
+      target.areaList =
+        showOnlySelected && selectedAreaId
+          ? fullAreaList.filter((area: any) => area.id === selectedAreaId)
+          : fullAreaList;
+      target.subDepartmentArray1 = target.areaList.map((item: any) => item.area_name);
+      target.subDepartmentArray2 = target.areaList;
+      if (selectedAreaId) {
+        target.basicForm.patchValue({ area_id: selectedAreaId });
+      }
+    });
   }
   branch_get_active(): Observable<any> {
     return this.http.get(routes.department.branch_get_active());

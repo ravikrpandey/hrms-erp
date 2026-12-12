@@ -1047,38 +1047,19 @@ export class BasicDetailsComponent {
 
   // Get all area start
   areaList: any = [];
+  isLoadingSubDepartments: boolean = false;
+  activeAreaDepId: any = null;
   getAllArea(
     event: any,
     selectedAreaId: any = null,
     showOnlySelected: boolean = false
   ) {
-    this.areaList = [];
-    const req = { dep_id: event?.value };
-
-    this._configurationalMasterService
-      .getAllArea_active(req)
-      .subscribe((res: any) => {
-        let fullAreaList = res.data;
-
-        // Filter to show only the selected one if flag is true
-        if (showOnlySelected && selectedAreaId) {
-          this.areaList = fullAreaList.filter(
-            (area: any) => area.id === selectedAreaId
-          );
-        } else {
-          this.areaList = fullAreaList;
-        }
-
-        this.subDepartmentArray1 = this.areaList.map(
-          (res: any) => res.area_name
-        );
-        this.subDepartmentArray2 = this.areaList;
-
-        // Auto-select area
-        if (selectedAreaId) {
-          this.basicForm.patchValue({ area_id: selectedAreaId });
-        }
-      });
+    this._configurationalMasterService.loadSubDepartments(
+      this,
+      event?.value ?? null,
+      selectedAreaId,
+      showOnlySelected
+    );
   }
   // Get all employement type start
   employementTypeList: any = [];

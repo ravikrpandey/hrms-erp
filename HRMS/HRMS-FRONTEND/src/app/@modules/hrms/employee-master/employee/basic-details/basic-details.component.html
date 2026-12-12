@@ -725,17 +725,23 @@
               <mat-label>Sub Department</mat-label>
               <mat-form-field>
                 <mat-select formControlName="area_id">
-                  <!-- <mat-select-filter
-                    [array]="subDepartmentArray1"
-                    (filteredReturn)="subDepartmentFilter($event)">
-                  </mat-select-filter> -->
                   <app-search-filter
+                    *ngIf="subDepartmentArray2?.length"
                     [array]="subDepartmentArray2"
-                    [placeholder]="'Search by department name'"
+                    [placeholder]="'Search by sub department name'"
                     [searchFields]="['area_name']"
                     (filteredReturn)="areaList = $event.data"
                   >
                   </app-search-filter>
+                  <mat-option *ngIf="!basicForm.get('department_id')?.value" disabled>
+                    Please select Department first
+                  </mat-option>
+                  <mat-option *ngIf="basicForm.get('department_id')?.value && isLoadingSubDepartments" disabled>
+                    Loading sub departments...
+                  </mat-option>
+                  <mat-option *ngIf="basicForm.get('department_id')?.value && !isLoadingSubDepartments && !subDepartmentArray2?.length" disabled>
+                    No sub departments available
+                  </mat-option>
                   <mat-option *ngFor="let area of areaList" [value]="area?.id">
                     {{ area?.area_name }}
                   </mat-option>
