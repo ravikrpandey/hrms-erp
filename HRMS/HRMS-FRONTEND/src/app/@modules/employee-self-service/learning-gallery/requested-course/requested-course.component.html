@@ -14,20 +14,12 @@
 </div>
 
 <div class="right_data_all">
-  <div class="add_btn">
-    <button type="button" class="btn_add" (click)="openDialog()">
-      Request Course
-    </button>
-  </div>
-  <div class="employ_sube py-2">
-    <!-- <div class="example-header">
-              <select id="page-size" (change)="onPageSizeChanged()">
-                  <option value="10" selected="">10</option>
-                  <option value="100">100</option>
-                  <option value="500">500</option>
-                  <option value="1000">1000</option>
-              </select>
-          </div> -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <div class="add_btn">
+      <button type="button" class="btn_add" (click)="openDialog()">
+        Request Course
+      </button>
+    </div>
     <div class="employee_2" align="end">
       <input
         id="searchText"
@@ -41,48 +33,72 @@
 
   <div class="row">
     <div
-      class="col-xxl-3 col-lg-3 col-md-3 col-sm-3 col-3"
+      class="col-xxl-3 col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3"
       *ngFor="let column of rowData"
     >
-      <div class="course_contact">
+      <div class="course_contact h-100">
         <div class="course_pic">
-          <img [src]="baseUrl + '/' + column?.LMS_COURSE?.thumbnail" />
+          <img
+            [src]="getCourseImage(column?.LMS_COURSE?.thumbnail)"
+            (error)="onImgError($event)"
+            [alt]="column?.LMS_COURSE?.course_name || 'Course thumbnail'"
+          />
         </div>
 
         <ul class="course_dayslist">
           <li>
             <div class="day_title">Title</div>
-            <div class="day_number">{{ column?.LMS_COURSE?.course_name }}</div>
+            <div class="day_number" [title]="column?.LMS_COURSE?.course_name">
+              {{ column?.LMS_COURSE?.course_name }}
+            </div>
           </li>
           <li>
             <div class="day_title">Category</div>
-            <div class="day_number">{{ column?.LMS_COURSE?.category }}</div>
+            <div class="day_number" [title]="column?.LMS_COURSE?.category">
+              {{ column?.LMS_COURSE?.category }}
+            </div>
           </li>
           <li>
             <div class="day_title">Total Content</div>
-            <div class="day_number">{{ column?.LMS_COURSE?.contentCount }}</div>
+            <div class="day_number">{{ column?.LMS_COURSE?.contentCount || 0 }}</div>
           </li>
-          <li *ngIf="column.final_status !== 'PENDING'">
-            <div class="date">
-              <div>Start Date</div>
-              <div>
-                {{ column?.startDate | date : "dd-MMM-yyyy" }}
+          <li *ngIf="column.final_status !== 'PENDING'" class="date-row">
+            <ng-container *ngIf="column?.startDate || column?.endDate; else noDatesTpl">
+              <div class="date">
+                <div class="date-label">Start Date</div>
+                <div class="date-val">{{ column?.startDate ? (column.startDate | date : "dd-MMM-yyyy") : '-' }}</div>
               </div>
-            </div>
-            <div class="date">
-              <div>End Date</div>
-              <div>{{ column?.endDate | date : "dd-MMM-yyyy" }}</div>
-            </div>
+              <div class="date">
+                <div class="date-label">End Date</div>
+                <div class="date-val">{{ column?.endDate ? (column.endDate | date : "dd-MMM-yyyy") : '-' }}</div>
+              </div>
+            </ng-container>
+            <ng-template #noDatesTpl>
+              <div class="date date-full text-muted">
+                Schedule: Flexible / Open Access
+              </div>
+            </ng-template>
           </li>
         </ul>
-        <div class="button-status" >
-            <button class="op_btn" *ngIf="column.final_status !== 'PENDING'" (click)="View(column)">Open</button>
-            <div class="final_status"  [ngClass]="{
-              'pending': column.final_status === 'PENDING',
-              'approved': column.final_status === 'APPROVED'
-            }">{{column.final_status}} </div>
+
+        <div class="button-status mt-auto">
+          <button
+            class="op_btn"
+            *ngIf="column.final_status !== 'PENDING'"
+            (click)="View(column)"
+          >
+            Open
+          </button>
+          <div
+            class="final_status"
+            [ngClass]="{
+              pending: column.final_status === 'PENDING',
+              approved: column.final_status === 'APPROVED'
+            }"
+          >
+            {{ column.final_status }}
+          </div>
         </div>
-       
       </div>
     </div>
   </div>

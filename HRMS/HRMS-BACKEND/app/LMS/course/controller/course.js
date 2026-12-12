@@ -1681,22 +1681,28 @@ exports.listRequestedCourses = async (req, res) => {
             ],
             [
               db.Sequelize.literal(
-                `(SELECT AC.startDate 
-                  FROM LMS_REQUESTED_COURSE_ASSIGN AS RCA
-                  LEFT JOIN LMS_ASSIGN_COURSE AS AC 
-                  ON RCA.assign_id = AC.id
-                  WHERE RCA.request_id = LMS_REQUESTED_COURSE.id
+                `COALESCE(
+                  LMS_REQUESTED_COURSE.startDate,
+                  (SELECT AC.startDate 
+                   FROM LMS_REQUESTED_COURSE_ASSIGN AS RCA
+                   LEFT JOIN LMS_ASSIGN_COURSE AS AC 
+                   ON RCA.assign_id = AC.id
+                   WHERE RCA.request_id = LMS_REQUESTED_COURSE.id
+                   LIMIT 1)
                 )`
               ),
               "startDate",
             ],
             [
               db.Sequelize.literal(
-                `(SELECT AC.endDate 
-                  FROM LMS_REQUESTED_COURSE_ASSIGN AS RCA
-                  LEFT JOIN LMS_ASSIGN_COURSE AS AC 
-                  ON RCA.assign_id = AC.id
-                  WHERE RCA.request_id = LMS_REQUESTED_COURSE.id
+                `COALESCE(
+                  LMS_REQUESTED_COURSE.endDate,
+                  (SELECT AC.endDate 
+                   FROM LMS_REQUESTED_COURSE_ASSIGN AS RCA
+                   LEFT JOIN LMS_ASSIGN_COURSE AS AC 
+                   ON RCA.assign_id = AC.id
+                   WHERE RCA.request_id = LMS_REQUESTED_COURSE.id
+                   LIMIT 1)
                 )`
               ),
               "endDate",

@@ -61,12 +61,23 @@ export class AttendanceComponent implements OnInit {
   }
 
   generateYears() {
-    const startYear = 1990;
-    const endYear = new Date().getFullYear() + 30;
+    const currentYear = new Date().getFullYear();
+    const startYear = 2018;
+    const endYear = currentYear + 5;
     this.years = Array.from(
       { length: endYear - startYear + 1 },
-      (_, i) => startYear + i
+      (_, i) => endYear - i
     );
+  }
+
+  private resolveCalendarYear(monthIndex: number): number {
+    const raw = String(this.selectedYear || '').trim();
+    if (/^\d{4}-\d{4}$/.test(raw)) {
+      const [startY, endY] = raw.split('-').map(Number);
+      return monthIndex >= 3 ? startY : endY;
+    }
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 1900 ? parsed : new Date().getFullYear();
   }
 
   onMonthChange() {
@@ -78,13 +89,10 @@ export class AttendanceComponent implements OnInit {
   }
 
   generateCalendar() {
-    const monthIndex = this.months.indexOf(this.selectedMonth);
-    const firstDayOfMonth = new Date(this.selectedYear, monthIndex, 1).getDay();
-    const daysInMonth = new Date(
-      this.selectedYear,
-      monthIndex + 1,
-      0
-    ).getDate();
+    const monthIndex = Math.max(0, this.months.indexOf(this.selectedMonth));
+    const yearNum = this.resolveCalendarYear(monthIndex);
+    const firstDayOfMonth = new Date(yearNum, monthIndex, 1).getDay();
+    const daysInMonth = new Date(yearNum, monthIndex + 1, 0).getDate();
 
     this.calendarDays = [];
     let week: any[] = [];
@@ -111,22 +119,23 @@ export class AttendanceComponent implements OnInit {
 
   get_attendanceBYmonth() {
     try {
-      const monthIndex = this.months?.findIndex(
-        (month: any) => month === this.selectedMonth
+      const monthIndex = Math.max(
+        0,
+        this.months?.findIndex((month: any) => month === this.selectedMonth)
       );
-      console.log(this.selectedMonth);
-      console.log(this.selectedYear);
+      const calendarYear = this.resolveCalendarYear(monthIndex);
       this.attendanceData = [];
+      this.holidaysList = [];
       let entity_id = localStorage.getItem('selectedEntityId');
       this.mainId = localStorage.getItem('EmpMainId');
-      let financial_id = localStorage.getItem('financial_id'); // Assuming financial_id is stored in local storage.
+      let financial_id = localStorage.getItem('financial_id');
       const employeeId = this.selectedEmployee
         ? this.selectedEmployee
         : this.mainId;
 
       let req = {
         att_month: monthIndex + 1,
-        att_year: this.selectedYear,
+        att_year: calendarYear,
         entity_id: entity_id,
         employee_id: employeeId,
         financial_year_id: financial_id,
@@ -134,19 +143,19 @@ export class AttendanceComponent implements OnInit {
       this.generateCalendar();
       this.services.get_attendanceBYmonth(req).subscribe(
         (response) => {
-          console.log('API Response Data:', response);
           if (response && response.data) {
-            this.attendanceData = response.data;
-            this.holidaysList = response.holidays;
+            this.attendanceData = response.data || [];
+            this.holidaysList = response.holidays || [];
             this.applyAttendanceData();
           } else {
-            console.error(
-              'No attendance data found for the given month and year.'
-            );
+            this.attendanceData = [];
+            this.holidaysList = [];
           }
         },
         (error) => {
           console.error('Error fetching attendance data:', error);
+          this.attendanceData = [];
+          this.holidaysList = [];
         }
       );
     } catch (err) {
@@ -361,34 +370,29 @@ export class AttendanceComponent implements OnInit {
     });
   }
   showFullDetail(data: any) {
-    console.log(data, 'data')
-    this.get_daily_Attendance_Data(data);
-    return;
-    if (data?.details?.length) {
-      const dialogRef = this.dialog.open(AttendanceDetailDialogComponent, {
-        width: '40%',
-        data: { data: data },
-      });
-
-      dialogRef.afterClosed().subscribe((result) => {});
+    if (!data || !data.date) {
+      return;
     }
+    this.get_daily_Attendance_Data(data);
   }
 
   // for check in check out show
   get_daily_Attendance_Data(data: any) {
-    debugger;
-    let day = data.date + 1;
-    let month = this.selectedMonth;
-    let year = this.selectedYear;
-    let dateString = `${day} ${month} ${year}`;
-    let selectedDate = new Date(dateString);
-    const formattedDate = selectedDate.toISOString().split('T')[0];
-    const monthIndex = this.months?.findIndex(
-      (month: any) => month === this.selectedMonth
+    const monthIndex = Math.max(
+      0,
+      this.months?.findIndex((month: any) => month === this.selectedMonth)
     );
+    const yearNum = this.resolveCalendarYear(monthIndex);
+    const dayNum = Number(data.date);
+    if (!dayNum) {
+      return;
+    }
+    const formattedDate = `${yearNum}-${String(monthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    const displayDate = `${String(dayNum).padStart(2, '0')} ${this.selectedMonth} ${yearNum}`;
+
     let entity_id = localStorage.getItem('selectedEntityId');
     this.mainId = localStorage.getItem('EmpMainId');
-    let financial_id = localStorage.getItem('financial_id'); // Assuming financial_id is stored in local storage.
+    let financial_id = localStorage.getItem('financial_id');
     const employeeId = this.selectedEmployee
       ? this.selectedEmployee
       : this.mainId;
@@ -399,46 +403,43 @@ export class AttendanceComponent implements OnInit {
       employee_id: employeeId,
       financial_year_id: financial_id,
     };
-    this.services.get_daily_Attendance_Data(req).subscribe((res) => {
-      if (res) {
-        const dialogRef = this.dialog.open(AttendanceDetailDialogComponent, {
-          width: '40%',
+    this.services.get_daily_Attendance_Data(req).subscribe(
+      (res) => {
+        this.dialog.open(AttendanceDetailDialogComponent, {
+          width: '45%',
+          minWidth: '340px',
           data: {
-            data: res?.data,
+            data: res?.data || [],
             LATEIN: res?.LATEIN,
             LATEGO: res?.LATEGO,
             shift_name: res?.shift_name,
+            selectedDate: displayDate,
+            holiday_name: data?.holiday_name,
           },
         });
-
-        dialogRef.afterClosed().subscribe((result) => {});
+      },
+      () => {
+        this.dialog.open(AttendanceDetailDialogComponent, {
+          width: '45%',
+          minWidth: '340px',
+          data: {
+            data: [],
+            selectedDate: displayDate,
+            holiday_name: data?.holiday_name,
+          },
+        });
       }
-    });
+    );
   }
 
   // Financ year get start
   financialYearList: any = [];
   getFinancialYear() {
-  this.$miscellaneous.getAllActivefinancial_year().subscribe((res) => {
-    if (res) {
-      this.financialYearList = res?.data;
-
-      // ✅ set default year (for example, latest financial year)
-      if (this.financialYearList?.length > 0) {
-        // if you want latest year (like 2025-2026)
-        this.selectedYear = this.financialYearList[0].financial_year;
-
-        // OR if you want current year based on today's date
-        const currentYear = new Date().getFullYear().toString();
-        const match = this.financialYearList.find((y:any) =>
-          y.financial_year.includes(currentYear)
-        );
-        if (match) {
-          this.selectedYear = match.financial_year;
-        }
+    this.$miscellaneous.getAllActivefinancial_year().subscribe((res) => {
+      if (res) {
+        this.financialYearList = res?.data || [];
       }
-    }
-  });
-}
+    });
+  }
 
 }

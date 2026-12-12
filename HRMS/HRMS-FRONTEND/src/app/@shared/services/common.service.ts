@@ -42,28 +42,25 @@ export class CommonService {
         let file = event.currentTarget.files[0];
         var filePath = file.name;
 
-        let allowedFileSize = 5000;
-        let sizeLbl = "3 MB";
+        let allowedFileSize = 5120;
+        let sizeLbl = "5 MB";
         var allowedExtensions = /(\.jpg|\.jpeg|\.png)$/i;
-        if (isPdf) {
-            allowedFileSize = 5000;
-            sizeLbl = "3 MB";
-            allowedExtensions = /(\.pdf|\.docx|\.doc)$/i;
-        }
-        if (isBoth) {
-            allowedExtensions = /(\.jpg|\.jpeg|\.png|\.pdf|\.docx|\.doc)$/i;
-            allowedFileSize = 5000;
-            sizeLbl = "3 MB";
-        }
-        if (isAll) {
-            allowedExtensions = /(\.jpg|\.jpeg|\.png|\.mp4|\.avi|\.mkv|\.xlsx|\.xls|\.csv|\.pdf|\.docx|\.doc|\.mp3|\.wav|\.ogg|\.m4a|\.aac)$/i;
-            allowedFileSize = 500000;
-            sizeLbl = "3 MB";
-        }
         if (onlyPng) {
             allowedExtensions = /(\.png)$/i;
             allowedFileSize = 500;
             sizeLbl = "500 KB";
+        } else if (isPdf) {
+            allowedFileSize = 5120;
+            sizeLbl = "5 MB";
+            allowedExtensions = /(\.pdf|\.docx|\.doc)$/i;
+        } else if (isBoth) {
+            allowedExtensions = /(\.jpg|\.jpeg|\.png|\.pdf|\.docx|\.doc)$/i;
+            allowedFileSize = 5120;
+            sizeLbl = "5 MB";
+        } else if (isAll) {
+            allowedExtensions = /(\.jpg|\.jpeg|\.png|\.mp4|\.avi|\.mkv|\.xlsx|\.xls|\.csv|\.pdf|\.docx|\.doc|\.mp3|\.wav|\.ogg|\.m4a|\.aac)$/i;
+            allowedFileSize = 50000;
+            sizeLbl = "50 MB";
         }
 
         if (!allowedExtensions.exec(filePath)) {
@@ -73,10 +70,12 @@ export class CommonService {
         var fileSize = file.size / 1024;
         if (fileSize > allowedFileSize) {
             this.toast.error(`File cannot be greater than ${sizeLbl}`);
+            $(event.currentTarget).val("");
+            return false;
         }
 
         if (!isValidExtension) {
-            this.toast.error('Please select valid file');
+            this.toast.error('Invalid file type. Allowed: ' + (isBoth ? '.jpg, .jpeg, .png, .pdf, .doc, .docx' : 'valid document/image'));
             $(event.currentTarget).val("");
         }
         return isValidExtension;

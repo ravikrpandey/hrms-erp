@@ -19,7 +19,7 @@
       <div class="row pd">
         <div class="col-xxl-4 col-lg-4 col-md-4 col-sm-4 col-12">
           <div class="form-group">
-            <mat-form-field appearance="outline" [ngClass]="{'disable-pointer-events': true}">
+            <mat-form-field appearance="outline" [ngClass]="{'disable-pointer-events': isDisabled}">
               <mat-label>Financial Year </mat-label>
               <mat-select formControlName="financial_year_id" placeholder="Enter Financial Year"
                 (selectionChange)="getAssessment($event)">
@@ -116,7 +116,9 @@
                     </mat-option>
                   </span>
                 </mat-select>
-              <mat-error *ngIf="review.get('employee_id')?.hasError('required')">required!</mat-error>
+              <mat-error *ngIf="review.get('employee')?.touched && review.get('employee')?.hasError('required')">
+                * Required!
+              </mat-error>
             </mat-form-field>
           </div>
         </div>

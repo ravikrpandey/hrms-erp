@@ -11,14 +11,10 @@
     <div class="form-group">
       <mat-form-field appearance="outline" style="width: 100%;">
         <mat-label>Select Month</mat-label>
-        <!-- <mat-select [(ngModel)]="selectedMonth" (ngModelChange)="registrationall()"> -->
         <mat-select [(ngModel)]="selectedMonth" (ngModelChange)="employeeList_BY_processID()">
-
           <app-search-filter [array]="monthList" [placeholder]="'Search by month name'" [searchFields]="['label']"
             (filteredReturn)="filtermonths = $event.data">
           </app-search-filter>
-
-          <!-- <mat-select-filter [array]="months" (filteredReturn)="monthSearch($event)"></mat-select-filter> -->
           <mat-option *ngFor="let data of filtermonths" [value]="data?.value">
             {{ data?.label }}
           </mat-option>
@@ -29,8 +25,23 @@
       </mat-form-field>
     </div>
   </div>
+  <div class="col-4 col-sm-4 col-md-4 col-12">
+    <div class="form-group">
+      <mat-form-field appearance="outline" style="width: 100%;">
+        <mat-label>Select Year</mat-label>
+        <mat-select [(ngModel)]="selectedYear" (ngModelChange)="employeeList_BY_processID()">
+          <mat-option *ngFor="let yr of years" [value]="yr">
+            {{ yr }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+</div>
 
-
+<div *ngIf="!rowData || rowData.length === 0" class="alert alert-info mb-3" style="font-size: 13px;">
+  No published payslip records found for <strong>{{ selectedMonthLabel }} {{ selectedYear }}</strong>.
+  Payslips become available here once HR/Payroll processes and closes payroll for the selected month and year.
 </div>
 <div class="right_data_all">
 

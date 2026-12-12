@@ -1,6 +1,9 @@
 <ng-container>
     <div class="header">
-        <img [src]="baseUrl + '/' + courseData?.courseDetaile?.thumbnail" alt="Assessment Image">
+        <img
+          [src]="courseData?.courseDetaile?.thumbnail ? baseUrl + '/' + courseData.courseDetaile.thumbnail : 'assets/icons/course-placeholder.svg'"
+          onerror="if(!this.src.includes('course-placeholder.svg')) this.src='assets/icons/course-placeholder.svg'"
+          alt="Course Image">
         <div class="details">
             <div class="detail-1">
                 <div>

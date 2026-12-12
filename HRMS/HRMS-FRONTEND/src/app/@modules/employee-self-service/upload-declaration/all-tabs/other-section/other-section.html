@@ -85,7 +85,8 @@
           <ng-container matColumnDef="document">
             <th mat-header-cell *matHeaderCellDef> Document </th>
             <td mat-cell *matCellDef="let element; let i = index">
-              <input type="file" (change)="uploadDocument($event, 'self', i)">
+              <input type="file" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" (change)="uploadDocument($event, 'self', i)">
+              <small class="d-block text-muted">JPG, PNG, PDF, DOC (Max 5 MB)</small>
               <button *ngIf="element.document" mat-button color="primary" (click)="viewImage(element.document)">
                 View
               </button>

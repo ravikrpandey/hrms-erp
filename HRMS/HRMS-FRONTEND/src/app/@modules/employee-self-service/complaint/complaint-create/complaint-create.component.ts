@@ -124,6 +124,8 @@ export class ComplaintCreateComponent {
     });
     if(this.complaintId){
       this.getByIdUse();
+    } else {
+      this.getAllArea(null);
     }
 
  this.getAllDepartment_dropDown();
@@ -372,17 +374,56 @@ export class ComplaintCreateComponent {
     );
   };
   areaList: any = [];
+  allAreasFallback: any[] = [];
   getAllArea(evemt: any) {
-    this.areaList = [];
-    let req = {
-      dep_id: evemt?.value??evemt,
+    const depId = evemt && typeof evemt === 'object' && 'value' in evemt ? evemt.value : evemt;
+    if (evemt && typeof evemt === 'object' && 'value' in evemt) {
+      this.createComplaint.get('area_id')?.setValue(null);
     }
-    this._configurationalMasterService.getAllArea_active(req).subscribe((res: any) => {
-      this.areaList = res.data
-      this.areaList2 = res.data
-      this.areas = res.data.map((item: any) => item.area_name)
-      this.areaList = [...this.areaList2]
-    })
+    this.areaList = [];
+    const req: any = depId ? { dep_id: depId } : {};
+    this._configurationalMasterService.getAllArea_active(req).subscribe(
+      (res: any) => {
+        const list = Array.isArray(res?.data) ? res.data : [];
+        if (list.length > 0) {
+          this.areaList = [...list];
+          this.areaList2 = [...list];
+          if (!depId) {
+            this.allAreasFallback = [...list];
+          }
+          this.areas = list.map((item: any) => item.area_name);
+        } else if (depId) {
+          this.loadFallbackAreas();
+        }
+      },
+      () => {
+        if (depId) {
+          this.loadFallbackAreas();
+        }
+      }
+    );
+  }
+
+  private loadFallbackAreas() {
+    if (this.allAreasFallback.length > 0) {
+      this.areaList = [...this.allAreasFallback];
+      this.areaList2 = [...this.allAreasFallback];
+      this.areas = this.allAreasFallback.map((item: any) => item.area_name);
+      return;
+    }
+    this._configurationalMasterService.getAllArea_active({}).subscribe(
+      (res: any) => {
+        const list = Array.isArray(res?.data) ? res.data : [];
+        this.allAreasFallback = [...list];
+        this.areaList = [...list];
+        this.areaList2 = [...list];
+        this.areas = list.map((item: any) => item.area_name);
+      },
+      () => {
+        this.areaList = [];
+        this.areaList2 = [];
+      }
+    );
   }
 
 
@@ -434,11 +475,18 @@ export class ComplaintCreateComponent {
         formData.append('file', file);
         this.recruitService.uploaddocumentsUpdate(formData).subscribe(
           (res: any) => {
-            this.toast.success('File Uploaded Successfully');
-            this.fileArray[index].url = res?.url;
+            if (res?.url) {
+              this.toast.success('File Uploaded Successfully');
+              this.fileArray[index].url = res.url;
+            } else {
+              this.toast.error(res?.message || 'File upload failed');
+              this.fileArray[index] = { imagePath: null, url: null };
+            }
           },
           (err: any) => {
-            this.toast.error(`${err?.error?.message}`);
+            this.fileArray[index] = { imagePath: null, url: null };
+            this.fileGetCheck = undefined;
+            this.toast.error(err?.error?.message || err?.message || 'File upload failed');
           }
         );
       }

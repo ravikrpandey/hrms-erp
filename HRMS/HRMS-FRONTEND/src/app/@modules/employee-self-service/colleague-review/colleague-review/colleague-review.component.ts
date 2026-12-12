@@ -86,10 +86,10 @@ export class ColleagueReviewComponent {
       financial_year_id: ['', [Validators.required]],
       assessment_name: ['', [Validators.required]],
       dept_id: ['', [Validators.required]],
-      employee_id: ['', [Validators.required]],
+      employee_id: [''],
       colleague_id: [''],
       reviews: this.fb.array([]),
-      employee: [[]],
+      employee: [[], [Validators.required]],
     });
 
     this.activeroute.queryParams.subscribe((params: any) => {
@@ -145,18 +145,35 @@ export class ColleagueReviewComponent {
   };
 
   onSubmit() {
+    this.review.markAllAsTouched();
+    this.reviews.controls.forEach((control) => {
+      control.markAllAsTouched();
+    });
+
     if (this.review.invalid) {
-      this.reviews.controls.forEach((control) => {
-        control.markAllAsTouched();
-      });
-      this.toaster.error('All Fields are not valid');
+      const missing: string[] = [];
+      if (this.review.get('financial_year_id')?.invalid) missing.push('Financial Year');
+      if (this.review.get('assessment_name')?.invalid) missing.push('Assessment Name');
+      if (this.review.get('dept_id')?.invalid) missing.push('Department');
+      if (this.review.get('employee')?.invalid) missing.push('Employee Name');
+      if (this.reviews.invalid) missing.push('Review Ratings');
+      this.toaster.error(
+        missing.length
+          ? `Please complete required fields: ${missing.join(', ')}`
+          : 'Please complete all required fields'
+      );
       return;
     }
 
-    let id = localStorage.getItem('submit_assessment_id');
-    let employee_id = localStorage.getItem('employee_id');
-    let collouageid = localStorage.getItem('collouageid');
-    let payload = {
+    const selectedEmpIds: any[] = Array.isArray(this.review.value?.employee)
+      ? this.review.value.employee
+      : [this.review.value?.employee].filter(Boolean);
+    const id = localStorage.getItem('submit_assessment_id') || null;
+    const employee_id =
+      localStorage.getItem('employee_id') || selectedEmpIds[0] || this.EmpMainId;
+    const collouageid =
+      localStorage.getItem('collouageid') || selectedEmpIds[0] || null;
+    const payload = {
       review: this.review.value,
       entity_id: this.entity_id,
       filter_fy: this.filter_fy,
@@ -285,6 +302,15 @@ getFinancialYear = () => {
       this.years = this.financialYear.map(
         (value: any) => value.financial_year
       );
+
+      if (!this.review.get('financial_year_id')?.value && this.financialYear.length > 0) {
+        const fyNum = Number(this.filter_fy);
+        const matchedFy = this.financialYear.find((f: any) => Number(f.id) === fyNum) || this.financialYear[0];
+        if (matchedFy) {
+          this.review.patchValue({ financial_year_id: matchedFy.id });
+          this.getAssessment({ value: matchedFy.id });
+        }
+      }
     }
   });
 };
@@ -390,23 +416,19 @@ getFinancialYear = () => {
   }
   filterEmployee(event: any) {
     const searchValue = event?.target?.value?.toLowerCase() || '';
-    if (!Array.isArray(this.employeeNameData)) {
-      console.error('employeeNameData is not properly initialized');
-      return;
-    }
+    const deptIds = Array.isArray(this.dept_id) ? this.dept_id : [this.dept_id];
+    const deptEmployees = this.employeeName.filter((employee: any) =>
+      deptIds.includes(employee.dept_id)
+    );
     if (!searchValue) {
-      this.employeeNameData = this.employeeName.filter(
-        (employee: any) => employee.dept_id === this.dept_id
-      );
+      this.employeeNameData = deptEmployees;
       return;
     }
-    this.employeeNameData = this.employeeName
-      .filter((employee: any) => employee.dept_id === this.dept_id)
-      .filter((employee: any) =>
-        (employee.first_name + ' ' + employee.last_name)
-          .toLowerCase()
-          .includes(searchValue)
-      );
+    this.employeeNameData = deptEmployees.filter((employee: any) =>
+      (employee.first_name + ' ' + employee.last_name)
+        .toLowerCase()
+        .includes(searchValue)
+    );
   }
 
   isAllSelect: boolean = false;

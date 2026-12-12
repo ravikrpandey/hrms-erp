@@ -15,7 +15,7 @@ export class MiscellaneousService {
    
 
     documents(body: any) {
-        return this.http.post<any>(`${this.databaseKey}/documents`, body).pipe(
+        return this.http.post<any>(`${this.databaseKey}/api/v1/documents`, body).pipe(
             map((response: any) => { return response })
         );
     }

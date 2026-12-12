@@ -42,6 +42,7 @@ function isAllowedPath(pathname) {
     pathname === '/' ||
     pathname === '/health' ||
     pathname === '/worker-health' ||
+    pathname === '/documents' ||
     pathname === '/erp-api' ||
     pathname === '/erp-api/' ||
     pathname === '/erp-api/health'

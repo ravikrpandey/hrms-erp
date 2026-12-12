@@ -11,17 +11,20 @@ export class AttendanceDetailDialogComponent implements OnInit {
   lateIn: any;
   lateGo: any;
   shiftname: any;
-  dataList: any = [];
+  selectedDate: string = '';
+  holidayName: string = '';
+  dataList: any[] = [];
 
   constructor(
     public dialog: MatDialogRef<AttendanceDetailDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-    this.dataList = this.data?.data;
-    console.log("tering data",this.data?.data )
-    this.lateIn = this.data.LATEIN;
-    this.lateGo = this.data.LATEGO;
-    this.shiftname = this.data.shift_name;
+    this.dataList = Array.isArray(this.data?.data) ? this.data.data : [];
+    this.lateIn = this.data?.LATEIN;
+    this.lateGo = this.data?.LATEGO;
+    this.shiftname = this.data?.shift_name;
+    this.selectedDate = this.data?.selectedDate || '';
+    this.holidayName = this.data?.holiday_name || '';
   }
 
   ngOnInit(): void {}
@@ -30,4 +33,3 @@ export class AttendanceDetailDialogComponent implements OnInit {
   }
 
 }
-

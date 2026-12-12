@@ -1,14 +1,22 @@
 <ng-container>
-  <h3 class="popHead"> Attendance Details</h3>
-  <div class="row" style="margin-left: 10px;">
-    <h1>{{ this.shiftname }}</h1>
-    <div class="col-md-5">
-      <p *ngIf="lateIn" class="late-status">
+  <h3 class="popHead">
+    Attendance Details
+    <span *ngIf="selectedDate" style="font-size: 13px; font-weight: 400; margin-left: 8px; opacity: 0.9;">
+      ({{ selectedDate }})
+    </span>
+  </h3>
+  <div class="row" style="margin: 8px 10px 0;">
+    <h4 *ngIf="shiftname" style="margin-bottom: 4px; font-size: 15px;">Shift: {{ shiftname }}</h4>
+    <p *ngIf="holidayName" style="color: #9c27b0; font-weight: 500; margin-bottom: 4px;">
+      Holiday: {{ holidayName }}
+    </p>
+    <div class="col-md-5" *ngIf="lateIn">
+      <p class="late-status">
         <span class="late-label">Late In:</span> {{ lateIn }}
       </p>
     </div>
-    <div class="col-md-5">
-      <p *ngIf="lateGo" class="late-status">
+    <div class="col-md-5" *ngIf="lateGo">
+      <p class="late-status">
         <span class="late-label">Early Going:</span> {{ lateGo }}
       </p>
     </div>
@@ -19,16 +27,21 @@
       <table class="table table-bordered">
         <thead>
           <tr>
-            <th>S.No. </th>
+            <th>S.No.</th>
             <th>Time</th>
             <th>IN/OUT</th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let data of dataList; let i = index">
-            <td>{{i+1}}</td>
-            <td>{{data?.att_checktime}}</td>
-            <td>{{data?.entry_type}}</td>
+            <td>{{ i + 1 }}</td>
+            <td>{{ data?.att_checktime }}</td>
+            <td>{{ data?.entry_type }}</td>
+          </tr>
+          <tr *ngIf="!dataList || dataList.length === 0">
+            <td colspan="3" class="text-center text-muted py-3">
+              No attendance punch records found for {{ selectedDate || 'this date' }}.
+            </td>
           </tr>
         </tbody>
       </table>

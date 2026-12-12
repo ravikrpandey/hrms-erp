@@ -207,31 +207,41 @@ exports.create_colleague_review = async (req, res) => {
       colleague_id,
     } = req.body;
 
-    if (
-      !entity_id ||
-      !filter_fy ||
-      !login_id ||
-      !submit_assessment_id ||
-      !review
-    ) {
+    if (!entity_id || !filter_fy || !login_id || !review) {
       return res
         .status(400)
         .send({ code: 400, message: "Missing required fields" });
     }
+    const targetEmployees =
+      Array.isArray(review.employee) && review.employee.length > 0
+        ? review.employee
+        : [colleague_id || employee_id || review.employee_id].filter(Boolean);
+
+    if (targetEmployees.length === 0) {
+      return res
+        .status(400)
+        .send({ code: 400, message: "Please select at least one employee" });
+    }
+
     if (review && Array.isArray(review.reviews) && review.reviews.length > 0) {
-      const colleagueReview = review.reviews.map((element) => ({
-        competence: element.Competence,
-        self_rating_id: element.rating,
-        financial_year_id: review.financial_year_id,
-        employee_id: employee_id,
-        role_master_id: review.role_id,
-        colleague_id: colleague_id,
-        yearly_assessment_id: review.assessment_name,
-        submit_assessment_id: submit_assessment_id,
-        entity_id: entity_id,
-        filter_fy: filter_fy,
-        login_id: login_id,
-      }));
+      const colleagueReview = [];
+      for (const targetEmpId of targetEmployees) {
+        for (const element of review.reviews) {
+          colleagueReview.push({
+            competence: element.Competence,
+            self_rating_id: element.rating,
+            financial_year_id: review.financial_year_id,
+            employee_id: employee_id || targetEmpId,
+            role_master_id: review.role_id || null,
+            colleague_id: colleague_id || targetEmpId,
+            yearly_assessment_id: review.assessment_name,
+            submit_assessment_id: submit_assessment_id || null,
+            entity_id: entity_id,
+            filter_fy: filter_fy,
+            login_id: login_id,
+          });
+        }
+      }
 
       await db.colleague_review.bulkCreate(colleagueReview);
     } else {

@@ -200,7 +200,7 @@ export class OtherSection {
   const file = event.target.files[0];
   if (!file) return;
 
-  if (!this.$common.checkForValidFile(event, false, true, false)) return;
+  if (!this.$common.checkForValidFile(event, false, true, false, false)) return;
 
   const formData = new FormData();
   formData.append('file', file);
@@ -208,7 +208,8 @@ export class OtherSection {
   this.$miscellaneousService.documents(formData).subscribe({
     next: (res: any) => {
       if (res && res.url) {
-        const fileUrl = `uploaded_files/${res.url}`;
+        const cleanUrl = String(res.url).replace(/^\/+/, '');
+        const fileUrl = cleanUrl.startsWith('uploaded_files/') ? cleanUrl : `uploaded_files/${cleanUrl}`;
 
         switch (section) {
           case 'self':
@@ -230,11 +231,13 @@ export class OtherSection {
         }
 
         this.toastr.success('Document uploaded successfully!');
+      } else {
+        this.toastr.error(res?.message || 'Document upload failed!');
       }
     },
     error: (err: any) => {
       console.error(err);
-      this.toastr.error('Document upload failed!');
+      this.toastr.error(err?.error?.message || err?.message || 'Document upload failed!');
     }
   });
 }

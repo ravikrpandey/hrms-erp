@@ -2,7 +2,10 @@
   <div>
     <div class="card">
       <div class="thumbnail_view">
-        <img [src]="baseUrl + '/' + this.courseData?.thumbnail" alt="">
+        <img
+          [src]="courseData?.thumbnail ? baseUrl + '/' + courseData.thumbnail : 'assets/icons/course-placeholder.svg'"
+          onerror="if(!this.src.includes('course-placeholder.svg')) this.src='assets/icons/course-placeholder.svg'"
+          alt="Course thumbnail">
       </div>
       <div class="detail">
         <div >

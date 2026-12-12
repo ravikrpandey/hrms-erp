@@ -510,7 +510,7 @@ exports.getAllArea_active = async (req, res) => {
     });
 
     if (getAllData.length === 0) {
-      return res.status(404).send({ code: 404, message: "No Sub-Department found", data: [] });
+      return res.status(200).send({ code: 200, message: "No Sub-Department found", data: [] });
     }
 
     return res.status(200).send({ code: 200, message: "Get All Sub-Department Successfully", data: getAllData });

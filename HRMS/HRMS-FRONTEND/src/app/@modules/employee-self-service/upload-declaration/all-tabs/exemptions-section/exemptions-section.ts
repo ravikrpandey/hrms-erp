@@ -124,30 +124,35 @@ export class ExemptionsSection {
 
   uploadDoc(event: any, index: number) {
   try {
-    // Validate file type
-    const isValidExtension = this.$common.checkForValidFile(event, false, true, false);
+    // Validate file type and size
+    const isValidExtension = this.$common.checkForValidFile(event, false, true, false, false);
     if (!isValidExtension) return;
 
     const formData = new FormData();
     if (event.target.files && event.target.files[0]) {
       formData.append('file', event.target.files[0]);
+    } else {
+      return;
     }
 
     // Upload file
     this.$miscellaneousService.documents(formData).subscribe(
       (response: any) => {
         if (response && response.url) {
-          const filePath = `uploaded_files/${response.url}`;
-          
-          // ✅ Update the 'document' field of the specific house
+          const cleanUrl = String(response.url).replace(/^\/+/, '');
+          const filePath = cleanUrl.startsWith('uploaded_files/') ? cleanUrl : `uploaded_files/${cleanUrl}`;
+
+          // Update the 'document' field of the specific house
           this.houses.at(index).get('document')?.setValue(filePath);
 
           this.toastr.success('Document uploaded successfully!');
+        } else {
+          this.toastr.error(response?.message || 'Document upload failed!');
         }
       },
       (err: any) => {
         console.error(err);
-        this.toastr.error('Document upload failed!');
+        this.toastr.error(err?.error?.message || err?.message || 'Document upload failed!');
       }
     );
   } catch (error) {

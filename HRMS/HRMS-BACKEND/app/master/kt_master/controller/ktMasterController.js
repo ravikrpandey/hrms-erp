@@ -38,17 +38,26 @@ exports.createKtCategory = async (req, res) => {
 exports.KtCategoryList = async (req, res) => {
     try {
         const { entity_id } = req.query;
-        const data = await  db.kt_master.findAll({
-            where: { isDeleted: false, entity_id },
-            attributes: ["id", "category_name", "status","description"],
+        const whereClause = { isDeleted: false, status: "ACTIVE" };
+        if (entity_id && entity_id !== "undefined" && entity_id !== "null") {
+            whereClause.entity_id = entity_id;
+        }
+        let data = await db.kt_master.findAll({
+            where: whereClause,
+            attributes: ["id", "category_name", "status", "description"],
             order: [["id", "DESC"]],
         });
-        if (data) {
-            res.status(200).send({
-                message: "Category Name data list fetched successfully",
-                data: data,
+        if ((!data || data.length === 0) && whereClause.entity_id) {
+            data = await db.kt_master.findAll({
+                where: { isDeleted: false, status: "ACTIVE" },
+                attributes: ["id", "category_name", "status", "description"],
+                order: [["id", "DESC"]],
             });
         }
+        res.status(200).send({
+            message: "Category Name data list fetched successfully",
+            data: data || [],
+        });
     } catch (err) {
         console.log(err.message);
         res.status(400).send({ message: "Error", error: err.message });

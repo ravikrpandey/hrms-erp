@@ -18,14 +18,22 @@
             <div class="row">
 
                 <!-- KT Category -->
-                <mat-form-field appearance="outline" class="w-100">
-                    <mat-label>KT Category</mat-label>
-                    <mat-select formControlName="category_name" (selectionChange)="onCategoryChange($event.value)">
-                        <mat-option *ngFor="let cat of categoryList" [value]="cat.id">
-                            {{ cat.category_name }}
-                        </mat-option>
-                    </mat-select>
-                </mat-form-field>
+                <div class="col-12 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>KT Category</mat-label>
+                        <mat-select formControlName="category_name" (selectionChange)="onCategoryChange($event.value)">
+                            <mat-option *ngFor="let cat of categoryList" [value]="cat.id">
+                                {{ cat.category_name }}
+                            </mat-option>
+                            <mat-option *ngIf="!categoryList || categoryList.length === 0" disabled>
+                                No KT categories configured
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="ktAssignform.get('category_name')?.hasError('required')">
+                            KT Category is required
+                        </mat-error>
+                    </mat-form-field>
+                </div>
 
 
                 <!-- From Employee -->
@@ -75,11 +83,11 @@
 
             <div class="save-style">
                 <div class="mt-3 common_button_sub">
-                    <button mat-raised-button color="primary" type="submit" [disabled]="ktAssignform.invalid">
+                    <button mat-raised-button class="kt-submit-btn" color="primary" type="submit" [disabled]="ktAssignform.invalid">
                         {{ mode === 'edit' ? 'Update' : 'Submit' }}
                     </button>
 
-                    <button mat-raised-button color="warn" type="button" routerLink="kt-assignment">
+                    <button mat-raised-button class="kt-cancel-btn" color="warn" type="button" [routerLink]="['../']">
                         Cancel
                     </button>
                 </div>

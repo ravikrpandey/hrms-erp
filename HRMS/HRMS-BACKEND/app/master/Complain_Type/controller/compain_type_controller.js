@@ -82,43 +82,35 @@ exports.get_all_complaint_type=async(req,res)=>{
         });
     }
 }
-exports.get_all_complaint_typeActive=async(req,res)=>{
-    try{
-      const{entity_id,financial_year_id}=req.query;
-      if(!entity_id || !financial_year_id){
-        return res.status(403).send({
-            code: 403,
-            message: "Id not found. ",
-        });
+exports.get_all_complaint_typeActive = async (req, res) => {
+  try {
+    const { entity_id } = req.query;
+    if (!entity_id) {
+      return res.status(403).send({
+        code: 403,
+        message: "Id not found. ",
+      });
+    }
+    const response = await db.sequelize.query(
+      `SELECT * FROM MASTER_COMPLAINT_TYPE WHERE entity_id = :entity_id AND status = 'ACTIVE' ORDER BY id ASC;`,
+      {
+        replacements: { entity_id },
+        type: db.sequelize.QueryTypes.SELECT,
       }
-      let [response]=await db.sequelize.query(`
-        SELECT * FROM  MASTER_COMPLAINT_TYPE WHERE entity_id=${entity_id} AND financial_year_id=${financial_year_id} AND status='ACTIVE';
-        `)
-        if(response){
-            return res.status(200).send({
-                code: 200,
-                message: "fetch successfully... ",
-                data:response
-            });
-        }
-        else{
-            return res.status(404).send({
-                code: 404,
-                message: "Record not found........ ",
-                data:[]
-            });
-        }
-    }
-    catch (error) {
-
-        console.error("Error:", error);
-
-        return res.status(500).send({
-            code: 500,
-            message: "Internal Server Error. ",
-        });
-    }
-}
+    );
+    return res.status(200).send({
+      code: 200,
+      message: "fetch successfully... ",
+      data: response || [],
+    });
+  } catch (error) {
+    console.error("Error:", error);
+    return res.status(500).send({
+      code: 500,
+      message: "Internal Server Error. ",
+    });
+  }
+};
 
 exports.get_complaint_type_byId=async(req,res)=>{
     try{

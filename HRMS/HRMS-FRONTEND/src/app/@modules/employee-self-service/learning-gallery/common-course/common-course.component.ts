@@ -128,10 +128,25 @@ export class CommonCourseComponent {
       (document.getElementById('filter-text-box') as HTMLInputElement).value
     );
   }
+  getCourseImage(thumbnail: any): string {
+    if (!thumbnail || thumbnail === 'null' || thumbnail === 'undefined') {
+      return 'assets/icons/course-placeholder.svg';
+    }
+    const clean = String(thumbnail).replace(/^\/+/, '');
+    return `${this.baseUrl}/${clean}`;
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.includes('course-placeholder.svg')) {
+      img.src = 'assets/icons/course-placeholder.svg';
+    }
+  }
+
   getCourseData() {
     this._lmsService.getCommonCourses().subscribe((res: any) => {
-      this.rowData = res.data;
-      this.filterData = [...res.data];
+      this.rowData = res.data || [];
+      this.filterData = [...this.rowData];
     });
   }
 

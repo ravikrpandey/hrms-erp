@@ -1,56 +1,53 @@
+<div class="right_data_all">
+  <div class="alert alert-info mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size: 13px;">
+    <span>
+      <strong>Common Courses</strong> are open to all employees — click <strong>Open</strong> on any card to view course content.
+      Need a role-specific course? Switch to <strong>Requested Courses</strong> and click <strong>Request Course</strong>.
+    </span>
+    <a class="btn btn-sm btn-primary" routerLink="../requested-course" style="white-space: nowrap;">
+      Request a Course
+    </a>
+  </div>
 
-    
-    <div class="right_data_all">
-      <div class="employ_sube py-2">
-          <!-- <div class="example-header">
-              <select id="page-size" (change)="onPageSizeChanged()">
-                  <option value="10" selected="">10</option>
-                  <option value="100">100</option>
-                  <option value="500">500</option>
-                  <option value="1000">1000</option>
-              </select>
-          </div> -->
-              <div class="employee_2" align="end">
-                <input 
-  id="searchText" 
-  type="text" 
-  placeholder="Search by course name" 
-  class="input-group form-control search-input form-control" 
-  (input)="filterSupplier($event)">
+  <div class="employ_sube py-2">
+    <div class="employee_2" align="end">
+      <input
+        id="searchText"
+        type="text"
+        placeholder="Search by course name"
+        class="input-group form-control search-input form-control"
+        (input)="filterSupplier($event)"
+      />
+    </div>
+  </div>
 
-          </div>
-      </div>
-     
-      <div class="row">
-        <div  class="col-xxl-3 col-lg-3 col-md-3 col-sm-3 col-3" *ngFor="let column of rowData">
-          <div class="course_contact" >
-              <div class="course_pic">
-                <img
-                  [src]="baseUrl + '/' + column.thumbnail">
-                <!-- <div class="icon-actions">
-                  <mat-icon (click)="edit(column)" >edit</mat-icon> 
-                  <mat-icon (click)="delete(column.id)" >delete</mat-icon>
-                </div> -->
-              </div>
-          
-              <ul class="course_dayslist">
-                <li>
-                  <div class="day_title">Title</div>
-                  <div class="day_number">{{column.course_name}}</div>
-                </li>
-                <li>
-                  <div class="day_title">Category</div>
-                  <div class="day_number">{{column.category}}</div>
-                </li>
-                <li>
-                  <div class="day_title">Total Content</div>
-                  <div class="day_number">{{column.contentCount}}</div>
-                </li>
-              </ul>
-              <button class="op_btn" (click)="View(column)">Open</button>
-            </div>
-          </div>
-          
-          
+  <div class="row">
+    <div class="col-xxl-3 col-xl-4 col-lg-4 col-md-6 col-sm-12 mb-3" *ngFor="let column of rowData">
+      <div class="course_contact h-100">
+        <div class="course_pic">
+          <img
+            [src]="getCourseImage(column?.thumbnail)"
+            (error)="onImgError($event)"
+            [alt]="column?.course_name || 'Course thumbnail'"
+          />
+        </div>
+
+        <ul class="course_dayslist">
+          <li>
+            <div class="day_title">Title</div>
+            <div class="day_number" [title]="column?.course_name">{{ column?.course_name }}</div>
+          </li>
+          <li>
+            <div class="day_title">Category</div>
+            <div class="day_number" [title]="column?.category">{{ column?.category }}</div>
+          </li>
+          <li>
+            <div class="day_title">Total Content</div>
+            <div class="day_number">{{ column?.contentCount || 0 }}</div>
+          </li>
+        </ul>
+        <button class="op_btn mt-auto" (click)="View(column)">Open</button>
       </div>
     </div>
+  </div>
+</div>

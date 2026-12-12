@@ -127,9 +127,14 @@ export class KtAssignmentCreate {
 
 
   KtCategoryList() {
-    this._configurationalMasterService.KtCategoryList(this.entity_Id).subscribe((res: any) => {
-      this.categoryList = res.data;
-
+    this._configurationalMasterService.KtCategoryList(this.entity_Id).subscribe({
+      next: (res: any) => {
+        this.categoryList = Array.isArray(res?.data) ? res.data : [];
+      },
+      error: (err: any) => {
+        console.error('Failed to load KT categories', err);
+        this.categoryList = [];
+      }
     });
   }
 

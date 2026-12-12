@@ -96,25 +96,34 @@ baseUrl : any
   
   // }
   View(e: any) {
-    // if (e.assessmentCount > 0) {
-    //   this.router.navigate(['master/lms/course/add_assesment'],
-    //     { queryParams: { course_id: e.id ,tab :'assessment',action_type: 'view'} })
-    // } else if(e.assessmentCount == 0) {
-    //   this.router.navigate(['master/lms/course/add_course'],
-    //     { queryParams: { course_id: e.id ,tab : 'content',action_type: 'view' } })
-    // }
-    debugger
-    if (e?.startDate == null && e?.endDate == null) {
-      Swal.fire({
-        title: `Please wait, your course has not been allocated yet.`,
-        icon: 'error',
-        cancelButtonText: 'OKAY'
-      })
-    }
-    if (e?.startDate !== null && e?.endDate !== null) {
-      this.router.navigate(['master/ess/learning-gallery/allocated-course/allocate-course-detail'], { queryParams: { request_id: e.id, action_type: 'view' } });
+    if (e?.final_status === 'APPROVED' || (e?.startDate != null && e?.endDate != null)) {
+      this.router.navigate(
+        ['master/ess/learning-gallery/allocated-course/allocate-course-detail'],
+        { queryParams: { request_id: e.id, action_type: 'view' } }
+      );
+      return;
     }
 
+    Swal.fire({
+      title: `Please wait, your course request is ${e?.final_status || 'PENDING'} and has not been allocated yet.`,
+      icon: 'info',
+      confirmButtonText: 'OKAY',
+    });
+  }
+
+  getCourseImage(thumbnail: any): string {
+    if (!thumbnail || thumbnail === 'null' || thumbnail === 'undefined') {
+      return 'assets/icons/course-placeholder.svg';
+    }
+    const clean = String(thumbnail).replace(/^\/+/, '');
+    return `${this.baseUrl}/${clean}`;
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.includes('course-placeholder.svg')) {
+      img.src = 'assets/icons/course-placeholder.svg';
+    }
   }
 
   edit(e: any) {
@@ -134,7 +143,7 @@ baseUrl : any
     const searchValue = input.value.trim().toLowerCase();
     if (searchValue) {
       this.rowData = this.filterData.filter((course: any) =>
-        course.course_name.toLowerCase().includes(searchValue)
+        (course?.LMS_COURSE?.course_name || course?.course_name || '').toLowerCase().includes(searchValue)
       );
     } else {
       this.rowData = [...this.filterData];

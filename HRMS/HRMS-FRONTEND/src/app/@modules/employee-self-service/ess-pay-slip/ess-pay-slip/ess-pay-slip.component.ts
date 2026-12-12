@@ -39,6 +39,8 @@ export class EssPaySlipComponent {
   paySlipDate: any;
   salaryProcessId: any;
   selectedMonth: any;
+  selectedYear: number = new Date().getFullYear();
+  years: number[] = Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
   monthList = [
     { "value": 1, "label": "January" },
     { "value": 2, "label": "February" },
@@ -137,8 +139,8 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
-      minWidth: 150,
+      width: 90,
+      minWidth: 85,
     },
     {
       headerName: 'Employee Code',
@@ -148,17 +150,18 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 145,
     },
     {
       headerName: 'Employee Name',
-      valueGetter: (params: { data: { first_name: any; last_name: any; }; }) => `${params.data.first_name} ${params.data.last_name}`,
+      valueGetter: (params: { data: { first_name?: any; last_name?: any } }) =>
+        `${params.data?.first_name || ''} ${params.data?.last_name || ''}`.trim(),
       sortable: true,
       resizable: true,
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 170,
     },
     {
       headerName: 'Email ID',
@@ -168,7 +171,7 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 210,
     },
     {
       headerName: 'Mobile Number',
@@ -178,7 +181,7 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 150,
     },
     {
       headerName: 'Position',
@@ -188,7 +191,7 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 150,
     },
     {
       headerName: 'Basic Salary',
@@ -198,7 +201,7 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 135,
     },
     {
       headerName: 'Month',
@@ -208,7 +211,7 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 120,
     },
     {
       headerName: 'Status',
@@ -218,20 +221,19 @@ export class EssPaySlipComponent {
       wrapHeaderText: true,
       autoHeaderHeight: true,
       cellClass: 'grid-cell-centered',
-      flex: 1,
+      minWidth: 120,
     },
     {
       headerName: 'Action',
       field: 'id',
-      flex: 1,
-      minWidth: 150,
+      minWidth: 130,
       cellRenderer: SaleryApprovActionComponent,
       cellRendererParams: {
         className: 'mat-blue',
         hideRequestButton: true,
         hideDetailsButton: false,
         hideDownloadIcon: false,
-        showCustomIcon: false, // Hide attachment icon
+        showCustomIcon: false,
       },
     },
   ];
@@ -275,45 +277,38 @@ export class EssPaySlipComponent {
   this.monthList = filteredVariable;
 }
 
-  employeeList_BY_processID = () => {
-    try {
-
-      let req = {
-        // id: this.salaryProcessId,
-        entity_id: this.entity_id,
-        pay_slip_month: this.selectedMonth,
-
-        branchId: undefined,
-        current_year: this.selectedYear,
-        login_id: this.loginUserDetails?.employee_id
-      }
-      // this._commonService?.showLoader();
-      this._salaryProcessService.getAllEssPayRoll(req).subscribe((res) => {
-        // this._commonService?.hideLoader()
-        if (res) {
-          const rowData = [];
-
-          rowData.push(res.data)
-          this.rowData = rowData;
-
-        }
-      }, err => {
-        // this._commonService?.hideLoader()
-        console.log(err)
-        this.rowData = []
-      })
-    } catch (err) {
-      // this._commonService?.hideLoader()
-      console.log(err)
-      this.rowData = []
-
-    }
+  get selectedMonthLabel(): string {
+    return this.monthList.find((m) => m.value === this.selectedMonth)?.label || '';
   }
 
+  employeeList_BY_processID = () => {
+    try {
+      const req = {
+        entity_id: this.entity_id,
+        pay_slip_month: this.selectedMonth,
+        branchId: undefined,
+        current_year: this.selectedYear || new Date().getFullYear(),
+        login_id: this.loginUserDetails?.employee_id || this.login_id,
+      };
+      this._salaryProcessService.getAllEssPayRoll(req).subscribe(
+        (res) => {
+          if (res?.data) {
+            this.rowData = Array.isArray(res.data) ? res.data : [res.data];
+          } else {
+            this.rowData = [];
+          }
+        },
+        (err) => {
+          console.log(err);
+          this.rowData = [];
+        }
+      );
+    } catch (err) {
+      console.log(err);
+      this.rowData = [];
+    }
+  };
 
-  // Filter start
-
-  selectedYear: any;
   // Financ year get start
   financialYearList: any = [];
   getFinancialYear() {

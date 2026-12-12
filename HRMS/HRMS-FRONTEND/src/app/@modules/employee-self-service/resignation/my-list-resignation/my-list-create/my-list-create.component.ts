@@ -290,7 +290,10 @@ this.isCheckboxChecked = val?.[0]?.is_notice_adjust == 1 ? true : false;
       employee_name: this.dataObj?.first_name + ' ' + this.dataObj?.last_name,
       employee_code: this.dataObj?.employee_code,
       joining_date: this.dataObj?.emp_join_date,
-      job_location: this.dataObj?.prev_employer_details?.[0]?.location,
+      job_location:
+        this.dataObj?.primary_branch_name ||
+        this.dataObj?.prev_employer_details?.[0]?.location ||
+        '',
       department: this.dataObj?.department_name,
       manager: this.dataObj?.reporting_manager,
       reason: val?.reason,
@@ -322,6 +325,6 @@ this.isCheckboxChecked = val?.[0]?.is_notice_adjust == 1 ? true : false;
     );
   }
   cancel() {
-    this.route.navigate(['master/ess/manpower-request/my-request-manpower']);
+    this.route.navigate(['/master/ess/resignation/my-request-resignation']);
   }
 }

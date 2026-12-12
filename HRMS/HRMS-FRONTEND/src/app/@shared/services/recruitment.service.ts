@@ -36,8 +36,8 @@ const routes = {
 
     // new job details
     createJobDetails: () => `${databaseKey}/api/v1/createJob_descripition`,
-    documentsUpdate: () => `${databaseKey}/documents`,
-    uploaddocumentsUpdate: () => `${databaseKey}/documents`,
+    documentsUpdate: () => `${databaseKey}/api/v1/documents`,
+    uploaddocumentsUpdate: () => `${databaseKey}/api/v1/documents`,
 
     getByJobDescription: (id: any) => `${databaseKey}/api/v1/getAll_job_descripition/${id}`,
     getAllJobDescription: (query: any) => `${databaseKey}/api/v1/get_all_job?user_id=${query?.user_id}&entity_id=${query?.entity_id}&user_role=${query?.user_role}&financial_year_id=${query?.financial_year_id }`,

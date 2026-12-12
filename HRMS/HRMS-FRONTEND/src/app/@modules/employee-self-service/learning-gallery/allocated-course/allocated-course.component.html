@@ -24,7 +24,8 @@ class="input-group form-control search-input form-control"
         <div class="course_contact" >
             <div class="course_pic">
               <img
-                [src]="baseUrl + '/' + column.thumbnail">
+                [src]="column?.thumbnail ? baseUrl + '/' + column.thumbnail : 'assets/icons/course-placeholder.svg'"
+                onerror="if(!this.src.includes('course-placeholder.svg')) this.src='assets/icons/course-placeholder.svg'">
               <!-- <div class="icon-actions">
                 <mat-icon (click)="edit(column)" >edit</mat-icon> 
                 <mat-icon (click)="delete(column.id)" >delete</mat-icon>
