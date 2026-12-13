@@ -205,7 +205,7 @@ export class AssetAllotmentCompDialog {
 
   // get all employee
   employeeListName: string;
-  kpaEmp: any;
+  kpaEmp: any[] = [];
   employeeList: any = [];
   employeeList2: any;
   employees: any;
@@ -234,7 +234,10 @@ export class AssetAllotmentCompDialog {
   }
 
   getEmp = (empList: any) => {
-    this.employeeListName = ""
+    this.employeeListName = "";
+    if (!Array.isArray(empList) || !Array.isArray(this.kpaEmp)) {
+      return;
+    }
     empList.forEach((empName: any) => {
       this.kpaEmp.forEach((empId: any) => {
         if (empId.employee_id == empName.employee_id) {

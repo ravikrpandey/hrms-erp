@@ -1553,23 +1553,48 @@ WHERE RU.isDeleted = 0
 exports.musterRollReport = async (req, res) => {
   try {
     let { entity_id, year, month, employee_ids } = req.body;
-    const [entityData] = await db.sequelize.query(`
-  SELECT 
-    EM.entity_name,
-    EM.tax_registration_number,
-    EM.registration_certificate_number,
-    EM.registered_office,
-    EM.logo,
-    EM.company_branch,
-    EM.employer_name,
-    MB.branch_address
-  FROM ENTITY_MASTER EM
-  LEFT JOIN MASTER_BRANCH MB 
-    ON MB.id = EM.branch_id
-  WHERE EM.id = ${entity_id} 
-    AND EM.isDeleted = 0 
-    AND EM.status = 'ACTIVE'
-`);
+    const numericMonth = Number(month);
+    let numericYear = Number(year);
+    if ((!numericYear || Number.isNaN(numericYear)) && typeof year === "string" && year.includes("-")) {
+      const parts = year.split("-").map((p) => parseInt(p.trim(), 10));
+      if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+        numericYear = numericMonth >= 4 ? parts[0] : parts[1];
+      }
+    }
+
+    if (!numericMonth || !numericYear || !Array.isArray(employee_ids) || employee_ids.length === 0) {
+      return res.status(200).send({
+        code: 200,
+        message: "Please select valid year, month, and employees.",
+        data: [],
+        entityData: null,
+      });
+    }
+
+    let entityData = [];
+    if (entity_id !== undefined && entity_id !== null && String(entity_id).trim() !== "" && !Number.isNaN(Number(entity_id))) {
+      entityData = await db.sequelize.query(
+        `SELECT 
+          EM.entity_name,
+          EM.tax_registration_number,
+          EM.registration_certificate_number,
+          EM.registered_office,
+          EM.logo,
+          EM.company_branch,
+          EM.employer_name,
+          MB.branch_address
+        FROM ENTITY_MASTER EM
+        LEFT JOIN MASTER_BRANCH MB 
+          ON MB.id = EM.branch_id
+        WHERE EM.id = :entity_id 
+          AND EM.isDeleted = 0 
+          AND EM.status = 'ACTIVE'`,
+        {
+          replacements: { entity_id: Number(entity_id) },
+          type: db.sequelize.QueryTypes.SELECT,
+        }
+      );
+    }
 
     const rows = await db.sequelize.query(
       `SELECT 
@@ -1612,45 +1637,69 @@ exports.musterRollReport = async (req, res) => {
       LEFT JOIN MASTER_DEPARTMENT MD 
         ON MD.dept_id = RU.department_id
       LEFT JOIN DESIGNATION DS 
-      ON DS.designation_id = RU.designation_id
+        ON DS.designation_id = RU.designation_id
       LEFT JOIN MASTER_BRANCH MB 
-      ON MB.id = RU.primary_branch_id
+        ON MB.id = RU.primary_branch_id
       LEFT JOIN MASTER_GRADE MG 
-      ON MG.grade_id = RU.grade_id
-      INNER JOIN HRMS_EMPLOYMENT_TYPE HET 
-      ON HET.emptype_id = RU.emplyoment_type_id
-      LEFT JOIN HRMS_PAYROLL_MONTH_ATTENDANCE PMA 
-      ON (PMA.employee_id = RU.employee_id 
-      AND PMA.att_month = :month 
-      AND PMA.att_year = :year
-      AND PMA.status = 'ACTIVE')
+        ON MG.grade_id = RU.grade_id
+      LEFT JOIN HRMS_EMPLOYMENT_TYPE HET 
+        ON HET.emptype_id = RU.emplyoment_type_id
+      LEFT JOIN (
+        SELECT
+          employee_id,
+          MAX(working_days) AS working_days,
+          MAX(total_P) AS total_P,
+          MAX(total_A) AS total_A,
+          MAX(total_DA) AS total_DA,
+          MAX(total_PFD) AS total_PFD,
+          MAX(total_PHD) AS total_PHD,
+          MAX(total_HPFD) AS total_HPFD,
+          MAX(total_HPHD) AS total_HPHD,
+          MAX(total_NPFD) AS total_NPFD,
+          MAX(total_NPHD) AS total_NPHD,
+          MAX(total_UL) AS total_UL,
+          MAX(total_UHL) AS total_UHL,
+          MAX(total_HD) AS total_HD,
+          MAX(total_CO) AS total_CO,
+          MAX(total_WFO) AS total_WFO,
+          MAX(total_WHO) AS total_WHO,
+          MAX(total_H) AS total_H
+        FROM HRMS_PAYROLL_MONTH_ATTENDANCE
+        WHERE att_month = :month
+          AND att_year = :year
+          AND status = 'ACTIVE'
+        GROUP BY employee_id
+      ) PMA ON PMA.employee_id = RU.employee_id
       WHERE PS.isDeleted = 0 AND RU.isDeleted = 0
-      AND RU.employee_id IN (:employee_ids)
-      AND PS.pay_slip_month = :month
-      AND PS.pay_slip_year = :year
-      AND PS.pay_slip_status = "PROCESSED" GROUP BY PMA.employee_id`,
+        AND RU.employee_id IN (:employee_ids)
+        AND PS.pay_slip_month = :month
+        AND PS.pay_slip_year = :year
+        AND PS.pay_slip_status = 'PROCESSED'`,
       {
         replacements: {
           employee_ids,
-          month,
-          year,
+          month: numericMonth,
+          year: numericYear,
         },
         type: db.sequelize.QueryTypes.SELECT,
       }
     );
 
+    const safeParseArray = (val) => {
+      if (Array.isArray(val)) return val;
+      if (!val || typeof val !== "string") return [];
+      try {
+        const parsed = JSON.parse(val);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    };
+
     const reportData = rows.map((row) => {
-      const earnings = Array.isArray(row.earningComponentList)
-        ? row.earningComponentList
-        : JSON.parse(row.earningComponentList || "[]");
-
-      const reimbursements = Array.isArray(row.reiembursementComponentList)
-        ? row.reiembursementComponentList
-        : JSON.parse(row.reiembursementComponentList || "[]");
-
-      const deductions = Array.isArray(row.deductionComponentList)
-        ? row.deductionComponentList
-        : JSON.parse(row.deductionComponentList || "[]");
+      const earnings = safeParseArray(row.earningComponentList);
+      const reimbursements = safeParseArray(row.reiembursementComponentList);
+      const deductions = safeParseArray(row.deductionComponentList);
 
       if (row.tax_amount) {
         deductions.push({

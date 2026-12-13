@@ -22,11 +22,10 @@
                               <mat-option class="input_font" value="YEAR">YEAR</mat-option>
                               <mat-option class="input_font" value="MONTHS">MONTHS</mat-option>
                               <mat-option class="input_font" value="DAYS">DAYS</mat-option>
-                            <!-- </mat-select>
-                            <mat-error *ngIf="getFormControl('period')?.invalid && getFormControl('period')?.touched">
-                              This field is required!
-                            </mat-error> -->
                             </mat-select>
+                            <mat-error *ngIf="remarksForm.get('period')?.invalid && (remarksForm.get('period')?.touched || remarksForm.get('period')?.dirty)">
+                              Period is required!
+                            </mat-error>
                           </mat-form-field>
                         </div>
                       </div>
@@ -36,12 +35,10 @@
                           <mat-label>Effective after<span class="alertspan">*</span></mat-label>
                           <mat-form-field appearance="outline">
                             <input type="number" class="input_font" matInput formControlName="effective_after"
-                              onkeypress="return event.charCode >= 48" min="0" placeholder="Effective after" />
-              
-                            <!-- <mat-error
-                              *ngIf="getFormControl('effective_after')?.invalid && getFormControl('effective_after')?.touched">
-                              This field is required!
-                            </mat-error> -->
+                              onkeypress="return event.charCode >= 48" min="0" placeholder="Effective after (numeric)" />
+                            <mat-error *ngIf="remarksForm.get('effective_after')?.invalid && (remarksForm.get('effective_after')?.touched || remarksForm.get('effective_after')?.dirty)">
+                              Effective after is required!
+                            </mat-error>
                           </mat-form-field>
                         </div>
                       </div>

@@ -199,9 +199,12 @@ export class VariableEarningCreateComponent {
         } else {
           this.variableearningComponentList = [];
         }
+        this.updatePercentageAmount();
       },
       (err: any) => {
         console.error("Error fetching components:", err);
+        this.variableearningComponentList = [];
+        this.updatePercentageAmount();
         this.toaster.error(err.error?.message || 'Failed to load variable earning components');
       }
     );
@@ -212,6 +215,7 @@ export class VariableEarningCreateComponent {
       this.getVariableEarningComponents([employeeId]); // pass as array since API expects array
     } else {
       this.variableearningComponentList = [];
+      this.updatePercentageAmount();
     }
   }
 
@@ -351,9 +355,20 @@ isMonthDisabled(month: string, rowIndex: number): boolean {
   updatePercentageAmount(): void {
     if (this.componentName && this.totalAnnualAmount) {
       const percentage = Number(this.componentName);
-      this.componentAmount = (this.totalAnnualAmount * percentage) / 100;
+      this.componentAmount = Number(((this.totalAnnualAmount * percentage) / 100).toFixed(2));
     } else {
       this.componentAmount = null;
+    }
+
+    if (this.creditType === 'oneTime') {
+      if (!this.creditRows || this.creditRows.length === 0) {
+        this.creditRows = [{ year: null, month: null, amount: this.componentAmount }];
+      } else {
+        this.creditRows = this.creditRows.map((row: any) => ({ ...row, amount: this.componentAmount }));
+      }
+    } else if (this.creditType === 'multiple' && this.allotmentType === 'divideEqually' && this.creditRows?.length > 0) {
+      const equalAmount = this.componentAmount ? Number((this.componentAmount / this.creditRows.length).toFixed(2)) : null;
+      this.creditRows = this.creditRows.map((row: any) => ({ ...row, amount: equalAmount }));
     }
   }
   get totalCreditAmount(): number {

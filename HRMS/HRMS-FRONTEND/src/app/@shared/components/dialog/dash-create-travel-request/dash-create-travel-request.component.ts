@@ -149,9 +149,12 @@ export class DashCreateTravelRequestComponent
   ngOnInit() {
     // this.getAllstates();
     this.getAll_active_expenseType();
+    this.get_travel_details_by_id();
 
     this.routerActive.queryParams.subscribe((res: any) => {
-      this.grade_id = res.grade_id
+      if (res?.grade_id) {
+        this.grade_id = res.grade_id;
+      }
     })
 
   }
@@ -662,7 +665,7 @@ export class DashCreateTravelRequestComponent
   }
 
   onSubmit(isValid: boolean = false): void {
-    let department_id = localStorage.getItem('department_id')
+    const department_id = this.loginUser?.department_id || localStorage.getItem('department_id');
     this._commonService?.showLoader();
     const payload = {
       currency_id: null,
@@ -693,7 +696,7 @@ export class DashCreateTravelRequestComponent
 
     // return;
     if (this.workflowcheck == true) {
-      this.toaster.error('Workflow is not created for required department!');
+      this.toaster.error('Travel Expense workflow is not configured for this department. Please set up Work Flow Master -> Travel Expense.');
       this._commonService?.hideLoader();
       return;
     }
@@ -711,7 +714,7 @@ export class DashCreateTravelRequestComponent
             }
           },
           (err: any) => {
-            this.toaster.error(err.error.message);
+            this.toaster.error(err?.error?.message || 'Failed to update travel expense');
             this._commonService?.hideLoader();
           }
         );
@@ -881,7 +884,6 @@ export class DashCreateTravelRequestComponent
   // }
 
 validateCapping() {
-  debugger;
   try {
     console.log('🔄 Running validateCapping()...');
     this.cappingErrors = []; // Reset old errors

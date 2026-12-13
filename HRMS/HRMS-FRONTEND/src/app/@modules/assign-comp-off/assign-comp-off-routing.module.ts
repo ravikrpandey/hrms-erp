@@ -11,6 +11,11 @@ const routes: Routes = [
     component: AssignCompOffComponent,
     children: [
       {
+        path: '',
+        redirectTo: 'assign-comp-off',
+        pathMatch: 'full',
+      },
+      {
         path: 'assign-comp-off',
         component: AssignCompOffListComponent,
       },

@@ -19,11 +19,23 @@ module.exports = (sequelize, Sequelize) => {
     },
     symbols: {
       type: Sequelize.STRING,
-      allowNull: false
+      allowNull: false,
+      defaultValue: ""
     },
     word_symbols: {
       type: Sequelize.STRING,
-      allowNull: false
+      allowNull: false,
+      defaultValue: ""
+    },
+    currency_unit: {
+      type: Sequelize.STRING,
+      allowNull: false,
+      defaultValue: ""
+    },
+    currency_fraction: {
+      type: Sequelize.STRING,
+      allowNull: false,
+      defaultValue: ""
     },
     isDeleted: {
       type: Sequelize.BOOLEAN(true, false),

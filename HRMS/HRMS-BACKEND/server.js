@@ -309,9 +309,9 @@ require('./app/Payroll/tax_calculation_master/router/taxCalculationRouter.js')(a
 
 
 /*************** travel module routes Start from here ***************/
-// require("./app/Finance_And_Accounting/Travel_Advance_Booking/router/travel_booking_route.js")(
-//   app
-// );
+require("./app/Finance_And_Accounting/Travel_Advance_Booking/router/travel_booking_route.js")(
+  app
+);
 
 
 // meetings

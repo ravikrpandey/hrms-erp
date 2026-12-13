@@ -53,17 +53,13 @@ clicked: boolean = false;
               this.lead.setModule(res);
             };
 
-            if (this.router.url === '/master/performance') {
-              if (res) {
-                this.router.navigate([`master/performance/${res[0]?.menuLink}`]);
-              };
+            if (this.router.url === '/master/ticket-management') {
+              this.router.navigate(['/master/ticket-management/dashboard']);
             };
     
             this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: any) => {
-              if (this.router.url === '/master/performance') {
-                if (res) {
-                  this.router.navigate([`master/performance/${res[0]?.menuLink}`]);
-                };
+              if (this.router.url === '/master/ticket-management') {
+                this.router.navigate(['/master/ticket-management/dashboard']);
               };
             });
       

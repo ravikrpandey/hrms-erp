@@ -1,9 +1,7 @@
 <div class="deparment-dialoge">
-    <h3 *ngIf="view !== 'view'" mat-dialog-title class="popHead" style="padding-left: 5px">{{!id?"Add
-        Department":"Update
-        Department"}}</h3>
+    <h3 *ngIf="view !== 'view'" mat-dialog-title class="popHead" style="padding-left: 5px">{{!id ? "Add Ticket Category" : "Update Ticket Category"}}</h3>
 
-    <h3 *ngIf="view === 'view'" mat-dialog-title class="popHead" style="padding-left: 5px"> Department Record</h3>
+    <h3 *ngIf="view === 'view'" mat-dialog-title class="popHead" style="padding-left: 5px">Ticket Category Record</h3>
 
     <ng-container *ngIf="view === 'view'">
         <mat-dialog-content class="mat-typography">
@@ -56,6 +54,9 @@
                                     {{ dept.department_name }}
                                 </mat-option>
                             </mat-select>
+                            <mat-error *ngIf="ticketCategory.get('dept_id')?.hasError('required')">
+                                *Required!
+                            </mat-error>
                         </mat-form-field>
                     </div>
                 </div>

@@ -96,7 +96,8 @@ export class AssetMasterAction {
   openDialog() {
     const dialogRef = this.dialog.open(AssetMasterDialog, {
       data: { visible: 'visible', id: this.paramsVal },
-      width: '30%',
+      width: '620px',
+      maxWidth: '95vw',
     })
     dialogRef.afterClosed().subscribe((result) => {
     });
@@ -105,9 +106,13 @@ export class AssetMasterAction {
   editData() {
     const dialogRef = this.dialog.open(AssetMasterDialog, {
       data: { assetmaster: 'edit', id: this.paramsVal },
-      width: '30%',
+      width: '620px',
+      maxWidth: '95vw',
     })
     dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.reloadCurrentRoute();
+      }
     });
   }
   deleteData(event: any) {

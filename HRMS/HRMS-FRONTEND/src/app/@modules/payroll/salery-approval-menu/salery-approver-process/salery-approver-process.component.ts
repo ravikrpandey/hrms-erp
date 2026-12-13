@@ -42,7 +42,6 @@ export class SaleryApproverProcessComponent {
     }
   
     ngOnInit(): void{
-      debugger
       this.idEmp=localStorage.getItem('EmpMainId');
       this.entity_id = localStorage.getItem('selectedEntityId');
       let finacial_id = localStorage.getItem('financial_id');
@@ -51,7 +50,6 @@ export class SaleryApproverProcessComponent {
     }
   
     updateRemarkApprove(e: any){  
-      debugger
       let val =this.remarksForm.value;
       if(this.remarksForm.invalid){
         return this.toast.error("Remark Is required");

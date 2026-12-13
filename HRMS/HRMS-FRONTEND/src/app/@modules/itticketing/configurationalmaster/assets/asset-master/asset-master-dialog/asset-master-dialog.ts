@@ -91,12 +91,11 @@ export class AssetMasterDialog {
     });
   }
 
-  onCategoryChange(categoryId: any) {
-    this.filteredSubcategoryList = this.assetsubcategorylist.filter(
-      (x: any) => x.asset_category_id === categoryId
+  onCategoryChange(categoryId: any, isInitialPatch: boolean = false) {
+    this.filteredSubcategoryList = (this.assetsubcategorylist || []).filter(
+      (x: any) => Number(x.asset_category_id) === Number(categoryId)
     );
-    // Only reset subcategory if not in edit mode loading
-    if (!this.singleAssetmaster) {
+    if (!isInitialPatch) {
       this.assetmasterForm.get('asset_subcategory_id')?.setValue(null);
     }
   }
@@ -181,6 +180,7 @@ export class AssetMasterDialog {
 
   ngSubmitEmp(data: any) {
     if (this.assetmasterForm.invalid) {
+      this.assetmasterForm.markAllAsTouched();
       this.toaster.warning('Please fill all required fields');
       return;
     }

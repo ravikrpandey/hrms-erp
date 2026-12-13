@@ -305,7 +305,10 @@ exports.get_Unique_Req_No_Patch = async (req, res) => {
 
 exports.get_Department_newhelp_desk = async (req, res) => {
   try {
-    const data = await departmentmaster.findAll({});
+    const data = await departmentmaster.findAll({
+      where: { isDeleted: false, status: "ACTIVE" },
+      order: [["department_name", "ASC"]],
+    });
     if (data) {
       return res.status(200).send({
         code: 200,

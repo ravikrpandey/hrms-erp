@@ -97,7 +97,8 @@ export class AssetsubcategoryAction {
   openDialog() {
     const dialogRef = this.dialog.open(AssetsubcategoryDialog, {
       data: { visible: 'visible', id: this.paramsVal },
-      width: '30%',
+      width: '540px',
+      maxWidth: '95vw',
     })
     dialogRef.afterClosed().subscribe((result) => {
     });
@@ -106,9 +107,13 @@ export class AssetsubcategoryAction {
   editData() {
     const dialogRef = this.dialog.open(AssetsubcategoryDialog, {
       data: { subcategory: 'edit', id: this.paramsVal },
-      width: '30%',
+      width: '540px',
+      maxWidth: '95vw',
     })
     dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.reloadCurrentRoute();
+      }
     });
   }
   deleteData(event: any) {

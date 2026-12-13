@@ -240,25 +240,27 @@ export class SidebarMenuComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Sidebar dropdown menu start
   openMenu(navData: any) {
-    console.log(navData, 'ddd');
-    // this.toggleLeftNav(navData);
-    // this.dashboardActive = false;
-    this.sidebarList?.map((menu: any) => {
+    this.sidebarList?.forEach((menu: any) => {
       if (navData?.subSuperModule_Id == menu?.subSuperModule_Id) {
-        if (menu.isActive) {
-          // this.toggleLeftNav(false);
-          menu.isActive = false;
-        }
-        else {
-          // this.toggleLeftNav(true);
-          menu.isActive = true;
-        }
-      }
-      else {
+        menu.isActive = !menu.isActive;
+      } else {
         menu.isActive = false;
       }
     });
 
+    // If module has a single leaf submenu and no 3rd-level children, navigate directly so single-entry modules open right away
+    if (navData?.isActive && navData?.superModules?.length === 1) {
+      const onlyMenu = navData.superModules[0];
+      if (!onlyMenu?.HRMS_RBAC_SUBMENU_MASTER?.length && onlyMenu?.menu_master_link) {
+        onlyMenu.isActive = true;
+        this.leade.setSidebarOpen(false);
+        this.leade.setSidebarData(this.sidebarList);
+        const modLink = onlyMenu?.module_master_link || navData?.superMenuLink;
+        if (modLink) {
+          this.router.navigateByUrl(`master/${modLink}/${onlyMenu.menu_master_link}`);
+        }
+      }
+    }
   }
 
   toggelLeft(nav: any) {
@@ -266,31 +268,22 @@ export class SidebarMenuComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   openSubMenu(navData: any) {
-    this.sidebarList?.map((menu: any) => {
-      menu?.superModules?.map((subMenu: any) => {
+    this.sidebarList?.forEach((menu: any) => {
+      menu?.superModules?.forEach((subMenu: any) => {
         if (subMenu?.menu_master_id == navData?.menu_master_id) {
-          if (subMenu.isActive) {
-            // this.toggleLeftNav(navData);
-            subMenu.isActive = false;
-          }
-          else {
-            // this.toggleLeftNav(navData)
-            subMenu.isActive = true;
-          }
-        }
-        else {
+          subMenu.isActive = !subMenu.isActive;
+        } else {
           subMenu.isActive = false;
         }
-
-        if (!navData?.HRMS_RBAC_SUBMENU_MASTER?.length) {
-          this.leade.setSidebarOpen(false);
-          this.leade.setSidebarData(this.sidebarList);
-          let url = navData?.module_master_link + '/' + navData?.menu_master_link;
-          // ;
-          this.router.navigateByUrl('master/' + url);
-        }
-      })
+      });
     });
+
+    if (!navData?.HRMS_RBAC_SUBMENU_MASTER?.length) {
+      this.leade.setSidebarOpen(false);
+      this.leade.setSidebarData(this.sidebarList);
+      const url = `${navData?.module_master_link}/${navData?.menu_master_link}`;
+      this.router.navigateByUrl('master/' + url);
+    }
   }
 
   openSubSubMenuPage(navData: any) {

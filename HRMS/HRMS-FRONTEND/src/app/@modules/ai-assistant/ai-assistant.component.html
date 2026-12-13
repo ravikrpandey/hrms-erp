@@ -1,0 +1,68 @@
+<div class="sidebar-page admin_set">
+  <div class="hideShowsidebar">
+    <app-sidebar-menu></app-sidebar-menu>
+  </div>
+  <div class="router-page right_side_data">
+    <div class="padding_right_admin">
+      <div class="content_right">
+        <div class="ai-page">
+          <div class="heading_top mb-3">
+            <div class="page-title">
+              <h1>AI ASSISTANCE</h1>
+              <p>Workspace Helper <i class="fa fa-angle-right" aria-hidden="true" style="color:#858586"></i> <span>HRMS AI Assistant</span></p>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-lg-7 col-12">
+              <mat-card class="p-3 h-100">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <button *ngFor="let p of prompts" type="button" class="btn btn-sm btn-outline-primary" (click)="ask(p)">
+                    {{ p }}
+                  </button>
+                </div>
+
+                <div class="chat-feed mb-3">
+                  <div *ngFor="let m of messages" class="chat-msg" [ngClass]="m.sender === 'user' ? 'msg-user' : 'msg-assistant'">
+                    <div class="msg-bubble">
+                      <p class="mb-1">{{ m.text }}</p>
+                      <div *ngIf="m.links?.length" class="d-flex flex-wrap gap-2 mt-2">
+                        <button *ngFor="let link of m.links" type="button" class="btn btn-sm btn-light border"
+                          (click)="navigate(link.route)">
+                          Open {{ link.title }}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <form (ngSubmit)="ask()" class="d-flex gap-2">
+                  <input type="text" class="form-control" [(ngModel)]="query" name="query"
+                    placeholder="Ask about Payroll, Tickets, Leave, Assets, Documents, Finance..." />
+                  <button type="submit" mat-raised-button color="primary">Ask</button>
+                </form>
+              </mat-card>
+            </div>
+
+            <div class="col-lg-5 col-12">
+              <mat-card class="p-3 h-100">
+                <h5 class="mb-3">Module Quick Launchers</h5>
+                <div class="list-group list-group-flush">
+                  <button *ngFor="let item of quickLinks" type="button"
+                    class="list-group-item list-group-item-action d-flex justify-content-between align-items-start"
+                    (click)="navigate(item.route)">
+                    <div class="me-2">
+                      <div class="fw-semibold">{{ item.title }}</div>
+                      <small class="text-muted">{{ item.description }}</small>
+                    </div>
+                    <span class="badge bg-secondary rounded-pill">{{ item.category }}</span>
+                  </button>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

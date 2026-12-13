@@ -604,6 +604,11 @@ db.travel_approval =
     sequelize,
     Sequelize
   );
+db.travel_advance_booking =
+  require("../Finance_And_Accounting/Travel_Advance_Booking/models/travel_booking_model.js")(
+    sequelize,
+    Sequelize
+  );
 //////////
 
 //////// Expense Request
@@ -3381,6 +3386,22 @@ db.entityMaster.hasMany(db.travel_request, {
   onDelete: "RESTRICT",
 });
 db.financial_year.hasMany(db.travel_request, {
+  foreignKey: "financial_year_id",
+  onDelete: "RESTRICT",
+});
+db.travel_request.hasMany(db.travel_advance_booking, {
+  foreignKey: "travel_request_id",
+  onDelete: "RESTRICT",
+});
+db.entityMaster.hasMany(db.travel_advance_booking, {
+  foreignKey: "entity_id",
+  onDelete: "RESTRICT",
+});
+db.user.hasMany(db.travel_advance_booking, {
+  foreignKey: "user_id",
+  onDelete: "RESTRICT",
+});
+db.financial_year.hasMany(db.travel_advance_booking, {
   foreignKey: "financial_year_id",
   onDelete: "RESTRICT",
 });

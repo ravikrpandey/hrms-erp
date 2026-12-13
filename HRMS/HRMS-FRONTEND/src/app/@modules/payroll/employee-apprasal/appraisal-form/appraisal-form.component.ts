@@ -55,46 +55,52 @@ this.checkCond=data.statu;
     let finacial_id = localStorage.getItem('financial_id');
     this.finacial_id = Number(finacial_id)
     this.getAllCreatedAllownceComp();
-    if(this.allData?.action)
-  this.getByData()
-
-  
+    if (this.allData?.action) {
+      this.remarksForm.get('remarks')?.setValidators([Validators.required]);
+      this.remarksForm.get('remarks')?.updateValueAndValidity();
+      this.getByData();
+    }
   }
 
   selectsalary(e:any){
-    
-    console.log(e);
+    const selectComponent = this.remarksForm.get('select_component');
+    const calcPct = this.remarksForm.get('calculation_percentage');
+    const flatAmt = this.remarksForm.get('flat_amount');
+
     if(e?.value === "Flat"){
-      
       this.selectFlat = true;
       this.percentage = false;
-
+      flatAmt?.setValidators([Validators.required, Validators.min(0)]);
+      selectComponent?.clearValidators();
+      calcPct?.clearValidators();
+      selectComponent?.setValue(null);
+      calcPct?.setValue(null);
     }else{
       this.percentage = true;
       this.selectFlat = false;
-
+      selectComponent?.setValidators([Validators.required]);
+      calcPct?.setValidators([Validators.required, Validators.min(0)]);
+      flatAmt?.clearValidators();
+      flatAmt?.setValue(null);
     }
-    
+    selectComponent?.updateValueAndValidity();
+    calcPct?.updateValueAndValidity();
+    flatAmt?.updateValueAndValidity();
   }
 
   getByData(){
     this.payrollService.getByApprisal(this.allData?.id?.payrollDetails_id).subscribe((res:any)=>{
-      console.log(res,'ress');
       this.remarksForm.patchValue({
         salarytype:res.data?.salary_type,
-      salary_mode:res.data?.appraisal_mode,
-      select_component:res.data?.appraisal_comp_type,
-      calculation_percentage:res.data?.calculation_percentage,
-      type:res.data?.appraisal_type,
-      flat_amount:res.data?.appraisal_amount
-      })
-      if(res.data?.appraisal_mode === "Flat"){
-        this.selectFlat = true;
-        this.percentage = false;
-      }else{
-        this.percentage = true;
-         this.selectFlat = false;
-      }
+        salary_mode:res.data?.appraisal_mode,
+        select_component:res.data?.appraisal_comp_type,
+        calculation_percentage:res.data?.calculation_percentage,
+        type:res.data?.appraisal_type,
+        flat_amount:res.data?.appraisal_amount,
+        remarks:res.data?.remarks || null,
+        salary_apply_date:res.data?.salary_apply_date || new Date()
+      });
+      this.selectsalary({ value: res.data?.appraisal_mode });
     })
   }
   getAllCreatedAllownceComp() {

@@ -298,11 +298,11 @@ export class PaySlipListComponent {
             // }
             return row;
           });
-          let tempList = this.rowData?.filter((elem: any) => elem?.pay_slip_status == 'INACTIVE');
+          let tempList = this.rowData?.filter((elem: any) => elem?.pay_slip_status == 'INACTIVE') || [];
           this.rowData = tempList;
         }
       }, err => {
-        // this._commonService?.hideLoader()
+        this.rowData = [];
         console.log(err)
       })
     } catch (err) {
@@ -319,12 +319,15 @@ export class PaySlipListComponent {
   financialYearList: any = [];
   financialYearObj: any;
   getFinancialYear() {
-    
     this.$miscellaneous.getAllActivefinancial_year().subscribe((res) => {
       if (res) {
-        this.financialYearList = res?.data;
-        this.financialYearList?.map((item: any) => item.financial_year = item?.financial_year);
-        this.financialYearObj = this.financialYearList?.find((elem: any) => elem?.id == this.financial_id)
+        this.financialYearList = res?.data || [];
+        this.financialYearObj = this.financialYearList?.find((elem: any) => String(elem?.id) == String(this.financial_id));
+        if (this.financialYearObj?.financial_year) {
+          this.selectedYear = this.financialYearObj.financial_year;
+        } else if (this.financialYearList.length > 0) {
+          this.selectedYear = this.financialYearList[0].financial_year;
+        }
       }
     })
   }

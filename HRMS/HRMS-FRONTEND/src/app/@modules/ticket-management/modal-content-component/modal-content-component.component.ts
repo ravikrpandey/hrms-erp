@@ -39,13 +39,12 @@ export class ModalContentComponentComponent {
 
   employeData() {
     let entity_id = localStorage.getItem("selectedEntityId");
-    this.$helpdeskService.employeList(entity_id).subscribe((res: any) => {
-      this.employeList = res.data;
+    this.$helpdeskService.employeList({ entity_id }).subscribe((res: any) => {
+      this.employeList = res?.data || [];
     })
   }
 
   handleSubmit() {
-    debugger
     try {
       if (this.TicketManagement.invalid) {
         return this.toaster.error('Required fields should not be empty', 'Fields Error');
@@ -61,7 +60,7 @@ export class ModalContentComponentComponent {
       this.$helpdeskService.create_allocated_ticket(req).subscribe((res: any) => {
         if (res) {
           this.toaster.success(res.message);
-          this.onNoClick()
+          this.dialogRef.close(true);
         }
       }, (error) => {
         if (error.error.code == 403)
@@ -75,7 +74,6 @@ export class ModalContentComponentComponent {
   }
 
   selectStatus(event: any) {
-    debugger
     let statusValue = event?.value;
     const allocateIdControl: any = this.TicketManagement.get('allocate_id');
     const remarkControl: any = this.TicketManagement.get('remark');

@@ -51,6 +51,10 @@ export class CurrencyMasterDialogComponent {
     this.currencyForm = this.fb.group({
       Currency_Type: new FormControl(null, [Validators.required, noLeadingSpaces()]),
       rate: new FormControl(null, [Validators.required, noLeadingSpaces()]),
+      symbols: new FormControl(null),
+      word_symbols: new FormControl(null),
+      currency_unit: new FormControl(null),
+      currency_fraction: new FormControl(null),
     });
     if (data?.id) {
       this.setData(data?.id);
@@ -73,6 +77,10 @@ export class CurrencyMasterDialogComponent {
     this.currencyForm.patchValue({
       Currency_Type: data?.Currency_Type,
       rate: data?.rate,
+      symbols: data?.symbols || '',
+      word_symbols: data?.word_symbols || '',
+      currency_unit: data?.currency_unit || '',
+      currency_fraction: data?.currency_fraction || '',
     })
   }
 
@@ -95,9 +103,6 @@ export class CurrencyMasterDialogComponent {
     this._configurationalMasterService.Create_Currency(data).subscribe(
       (res: any) => {
         this.toast.success(res.message);
-        this.route.navigate([
-          'master/itticket/configurational-master/department',
-        ]);
         this.confirmDialog();
         this.reloadCurrentRoute();
       },

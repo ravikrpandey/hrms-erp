@@ -8,7 +8,16 @@ const routes: Routes = [
       path: "", component: AssetAllotment,
       children: [
         {
+          path: "",
+          redirectTo: "asset-allotment-component",
+          pathMatch: "full"
+        },
+        {
           path: "asset-allotment-component",
+          component: AssetAllotmentComponent
+        },
+        {
+          path: "asset-retrieval",
           component: AssetAllotmentComponent
         },
       ],

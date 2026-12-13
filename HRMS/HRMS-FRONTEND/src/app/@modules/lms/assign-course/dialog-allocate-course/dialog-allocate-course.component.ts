@@ -254,9 +254,9 @@ addemploye() {
   selectedEmployees.forEach((employeeId: string) => {
     const employee = this.roleGetByemployee.find(emp => emp.employee_id === employeeId);
     if (employee) {
-      const designationName = this.getAllDesignation.find(
-        (desig: any) => desig.designation_id === selectedDesignation
-      )?.designation_name;
+      const designationName =
+        this.getAllDesignation?.find((desig: any) => desig.designation_id === selectedDesignation)?.designation_name ||
+        this.roleGet?.find((role: any) => role.role_master_id === selectedDesignation)?.role_master_name;
 
       this.employeData.push({
         employee_id: employee.employee_id,
@@ -347,7 +347,6 @@ deleteEmployee(index: number) {
     ...formValue,
     employe: this.employeData
   };
-debugger
   if (this.form.valid) {
     this._lmsService.allocateCourse(this.payload).subscribe(response => {
       if (response) {
@@ -416,12 +415,16 @@ debugger
   filterEntityList: any;
   selectedEntity: any;
   getEntityList = () => {
-    let entityList: any = localStorage.getItem('entityList');
-    this.entityList = JSON.parse(entityList);
-    this.filterEntityList = [...this.entityList]
-    this.originalEntityList = this.entityList
-    let entity_id = localStorage.getItem('selectedEntityId');
-    this.selectedEntity = Number(entity_id);
+    try {
+      const entityList: any = localStorage.getItem('entityList');
+      this.entityList = entityList ? JSON.parse(entityList) : [];
+    } catch {
+      this.entityList = [];
+    }
+    this.filterEntityList = [...this.entityList];
+    this.originalEntityList = this.entityList;
+    const entity_id = localStorage.getItem('selectedEntityId');
+    this.selectedEntity = entity_id ? Number(entity_id) : null;
   };
   entityfilter(event: any) {
     const searchValue = event?.target?.value?.toLowerCase().trim() || '';

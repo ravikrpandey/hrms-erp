@@ -171,9 +171,13 @@ export class AssetSubcategory {
   openDialog() {
     const dialogRef = this.dialog.open(AssetsubcategoryDialog, {
       data: { subcategory: 'add_subcategory' },
-      width: '30%',
+      width: '540px',
+      maxWidth: '95vw',
     });
     dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.reloadCurrentRoute();
+      }
     });
   }
 

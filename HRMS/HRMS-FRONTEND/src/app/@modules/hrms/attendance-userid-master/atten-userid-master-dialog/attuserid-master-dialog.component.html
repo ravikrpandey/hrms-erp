@@ -32,10 +32,13 @@
                         <mat-form-field appearance="outline">
                             <mat-label>Employee</mat-label>
                             <mat-select formControlName="employee_id">
-                                <app-search-filter [array]="getAllData" [placeholder]="'Search by enployee name'"
-                                    [searchFields]="['first_name', 'last_name','employee_code'] "
+                                <app-search-filter [array]="getAllData" [placeholder]="'Search by employee name or code'"
+                                    [searchFields]="['first_name', 'last_name', 'employee_code']"
                                     (filteredReturn)="filterEmployeeName = $event.data">
                                 </app-search-filter>
+                                <mat-option *ngIf="!filterEmployeeName || filterEmployeeName.length === 0" disabled>
+                                    {{ AttendanceUserForm.get('entity_id')?.value ? 'No active employees found for selected entity' : 'Select an Entity first' }}
+                                </mat-option>
                                 <mat-option *ngFor="let employee of filterEmployeeName"
                                     [value]="employee?.employee_id">{{employee?.first_name}} {{employee?.last_name}}
                                     ({{employee?.employee_code}})</mat-option>
@@ -111,7 +114,7 @@
         </div>
         <mat-dialog-actions align="end">
             <button *ngIf="!view" mat-raised-button color="primary" (click)="onSubmitForm()" class="mx-2">
-                {{data?.id?.AttendanceUser_Convert_id ? 'Update' : 'Submit'}}
+                {{data?.id ? 'Update' : 'Submit'}}
             </button>
             <button mat-button mat-dialog-close mat-raised-button color="warn" style="float: right">
                 Close

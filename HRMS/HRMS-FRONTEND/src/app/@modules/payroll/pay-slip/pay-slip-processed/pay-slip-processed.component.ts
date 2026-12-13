@@ -267,7 +267,7 @@ export class PaySlipProcessedComponent {
 
       this._paySlipService.registrationall(req).subscribe((res) => {
         // this._commonService?.hideLoader()
-        if (res) {
+        if (res && res.data) {
           this.rowData = res.data;
 
           this.rowData.map((row: any) => {
@@ -276,17 +276,15 @@ export class PaySlipProcessedComponent {
             if (!row?.pay_slip_status) row.pay_slip_status = 'HOLD';
             return row
           })
-          console.log("111111111111111111", this.rowData)
-          let tempList = this.rowData?.filter((elem: any) => elem?.pay_slip_status != 'HOLD');
+          let tempList = this.rowData?.filter((elem: any) => elem?.pay_slip_status != 'HOLD') || [];
           this.rowData = tempList;
-          console.log("222222222222222222222", this.rowData)
         }
       }, err => {
-        // this._commonService?.hideLoader()
+        this.rowData = [];
         console.log(err)
       })
     } catch (err) {
-      // this._commonService?.hideLoader()
+      this.rowData = [];
       console.log(err)
     }
   }
@@ -302,9 +300,13 @@ export class PaySlipProcessedComponent {
 
     this.$miscellaneous.getAllActivefinancial_year().subscribe((res) => {
       if (res) {
-        this.financialYearList = res?.data;
-        this.financialYearList?.map((item: any) => item.financial_year = item?.financial_year)
-        this.financialYearObj = this.financialYearList?.find((elem: any) => elem?.id == this.financial_id)
+        this.financialYearList = res?.data || [];
+        this.financialYearObj = this.financialYearList?.find((elem: any) => String(elem?.id) == String(this.financial_id));
+        if (this.financialYearObj?.financial_year) {
+          this.selectedYear = this.financialYearObj.financial_year;
+        } else if (this.financialYearList.length > 0) {
+          this.selectedYear = this.financialYearList[0].financial_year;
+        }
       }
     })
   }

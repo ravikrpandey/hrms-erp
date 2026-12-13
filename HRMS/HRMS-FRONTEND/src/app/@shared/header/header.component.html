@@ -3,7 +3,8 @@
     <img src="../../../assets/icons/navbar-icon.svg" />
   </div>
   <div routerLink="ess/dashboard" class="logo" *ngIf="entityDetail?.logo">
-    <img [src]="baseUrl + '/uploaded_files/' + entityDetail?.logo" alt="" class="header_logo">
+    <img [src]="baseUrl + '/uploaded_files/' + entityDetail?.logo" alt="Company Logo" class="header_logo"
+      onerror="this.style.display='none'">
   </div>
 
   <div class="search-box position-relative">
@@ -48,8 +49,8 @@
       matBadge="{{badges_count}}" matBadgePosition="after" matBadgeColor="accent" class="iconBell"  (click)="triggerFunction($event)" (mouseleave)="onHoverOut()">notifications</mat-icon>
     </li> -->
         <li class="header_form">
-          <div class="form-group" style="display: flex; gap:10px;">
-            <mat-form-field appearance="outline">
+          <div class="form-group header-controls-row">
+            <mat-form-field appearance="outline" class="header-fy-field">
               <mat-select [(ngModel)]="selectedYearId" (selectionChange)="onFinancialYearChange($event)">
                 <mat-option *ngFor="let year of financialYearList" [value]="year.id">
                   {{ year.financial_year }}
@@ -58,7 +59,7 @@
             </mat-form-field>
 
 
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" class="header-entity-field">
               <mat-select [(ngModel)]="selectedEntity" placeholder="Select Entity"
                 (selectionChange)="selectEntity($event)">
                 <app-search-filter [array]="entityList" [placeholder]="'Search by branch'"
@@ -83,16 +84,15 @@
               (mouseleave)="onHoverOut()">notifications_none</mat-icon>
           </a>
         </li>
-        <li>
-          <a (click)="seeProfile(loginUserDetails?.employee_photo)"> <span class="user_picture">
+        <li class="header-user-menu">
+          <a (click)="seeProfile(loginUserDetails?.employee_photo)" class="user-greeting-link">
+            <span class="user_picture">
               <img
-                [src]="notExist !== undefined || loginUserDetails?.employee_photo !== null ? (baseUrl + '/' + loginUserDetails?.employee_photo):imagePath"
-                *ngIf="notExist !== 'undefined'" alt="" class="profileImg" />
-              <img [src]="notExist === 'undefined' ?imagePath:loginUserDetails?.employee_photo"
-                *ngIf="notExist === 'undefined'" alt="" (click)="seeProfile(loginUserDetails?.employee_photo)"
-                class="profileImg" />
+                [src]="notExist !== undefined && notExist !== 'undefined' && loginUserDetails?.employee_photo ? (baseUrl + '/' + loginUserDetails?.employee_photo) : 'assets/images/profile.png'"
+                onerror="this.onerror=null;this.src='assets/images/profile.png';"
+                alt="" class="profileImg" />
             </span>
-            Welcome {{ loginUserDetails?.first_name }}
+            <span class="welcome-name">Welcome {{ loginUserDetails?.first_name }}</span>
           </a>
           <div class="dropdown-profile">
 

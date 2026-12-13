@@ -8,6 +8,11 @@ const routes: Routes = [
     path: "", component: DocumentManagementSystem,
     children: [
       {
+        path: "",
+        redirectTo: "document-management",
+        pathMatch: "full"
+      },
+      {
         path: "document-management",
         component: DocumentManagement
       },

@@ -55,9 +55,6 @@ export class AssetsubcategoryDialog {
     this.add_subcategory = this.data.subcategory;
     this.editSubcategory = this.data.subcategory;
     this.visible = this.data.visible;
-    if (this.editSubcategory == "edit" || this.visible) {
-      this.getassetSubcategoryById();
-    }
     this.getassetCategoryListActiveStatus();
   }
 
@@ -69,8 +66,10 @@ export class AssetsubcategoryDialog {
   }
   getassetCategoryListActiveStatus() {
     this._configurationalmasterService.getassetCategoryListActiveStatus(this.entity_Id).subscribe((res: any) => {
-      this.assetcategorylist = res.data;
-
+      this.assetcategorylist = res?.data || [];
+      if (this.editSubcategory == "edit" || this.visible) {
+        this.getassetSubcategoryById();
+      }
     });
   }
   getassetSubcategoryById() {

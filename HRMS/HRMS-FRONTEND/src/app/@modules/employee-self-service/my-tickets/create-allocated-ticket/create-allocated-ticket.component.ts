@@ -57,6 +57,26 @@ export class CreateAllocatedTicketComponent {
     this.activatedRoute.queryParams.subscribe((params: any) => {
       this.id = params.id;
     });
+  }
+
+  ngOnInit(): void {
+    this.myTicketForm = this.fb.group({
+      formType: ['Allocated Ticket'],
+      ticketType: ['self', Validators.required],
+      employee_id: [this.loginUserDetails?.employee_id, Validators.required],
+      department_id: [null, Validators.required],
+      ticket_category_id: [null, Validators.required],
+      priority: [null, Validators.required],
+      subject: [null, Validators.required],
+      description: [null, Validators.required],
+      status_type : [null, Validators.required],
+      remark : [null, Validators.required],
+      allocate_id : [null, Validators.required],
+      documentDetails: this.fb.array([
+        this.createFileControl()
+      ])
+    });
+
     if (this.id) {
       this.$helpdeskService.getticketById(this.id).subscribe((res: any) => {
         this.myTicketForm.patchValue({
@@ -82,25 +102,6 @@ export class CreateAllocatedTicketComponent {
         }
       })
     }
-  }
-
-  ngOnInit(): void {
-    this.myTicketForm = this.fb.group({
-      formType: ['Allocated Ticket'],
-      ticketType: ['self', Validators.required],
-      employee_id: [this.loginUserDetails?.employee_id, Validators.required],
-      department_id: [null, Validators.required],
-      ticket_category_id: [null, Validators.required],
-      priority: [null, Validators.required],
-      subject: [null, Validators.required],
-      description: [null, Validators.required],
-      status_type : [null, Validators.required],
-      remark : [null, Validators.required],
-      allocate_id : [null, Validators.required],
-      documentDetails: this.fb.array([
-        this.createFileControl()
-      ])
-    });
   }
   createFileControl() {
     return this.fb.group({
@@ -186,19 +187,13 @@ export class CreateAllocatedTicketComponent {
     this.setCategoriesForDepartment(selectedDeptId);
   }
   setCategoriesForDepartment(departmentId: number) {
-    console.log(this.data)
-    const filteredCategories = this.data.filter((item: any) => item.MASTER_DEPARTMENT.dept_id === departmentId);
-    console.log(filteredCategories)
-
+    const filteredCategories = (this.data || []).filter((item: any) => item?.MASTER_DEPARTMENT?.dept_id === departmentId);
     this.categories = filteredCategories;
-    console.log('Filtered categories for department:', this.categories);
-
-
   }
   employeData() {
     let entity_id = localStorage.getItem("selectedEntityId");
-    this.$helpdeskService.employeList(entity_id).subscribe((res: any) => {
-      this.employeList = res.data;
+    this.$helpdeskService.employeList({ entity_id }).subscribe((res: any) => {
+      this.employeList = res?.data || [];
     })
   }
 

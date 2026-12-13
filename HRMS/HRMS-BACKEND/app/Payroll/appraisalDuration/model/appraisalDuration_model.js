@@ -6,10 +6,12 @@ module.exports = (sequelize, Sequelize) => {
             primaryKey: true
         },
         period:{
-            type: Sequelize.STRING
+            type: Sequelize.STRING,
+            allowNull: false
         },
         effective_after:{
-            type: Sequelize.INTEGER
+            type: Sequelize.INTEGER,
+            allowNull: false
         },
        
         status: {

@@ -179,111 +179,6 @@ export class AssignCourseComponent {
   tabChange(event: MatTabChangeEvent): void {
     const tabIndex = event.index;
     this.status = String(tabIndex);
-  
-    if (this.status === '1') {
-
-      this.columnDefs = this.columnDefs.filter((col: any) => col.headerName !== 'action');
-    } else {
-     
-      this.columnDefs= [
-     {
-       headerName: "s.no" ,
-       valueGetter: "node.rowIndex + 1",
-       sortable: true,
-       resizable: true,
-       wrapHeaderText: true,
-       autoHeaderHeight: true,
-       cellClass: 'grid-cell-centered',
-       flex: 1,
-       maxWidth:85,
-     },
-     {
-       headerName: "Category",
-       field: 'category',
-       sortable: true,
-       resizable: true,
-       wrapHeaderText: true,
-       autoHeaderHeight: true,
-       cellClass: 'grid-cell-centered',
-       flex: 1,
-       minWidth:150,
-       //editable: true,
-     },
-     {
-       headerName: "Course Name",
-       field: 'course_name',
-       sortable: true,
-       resizable: true,
-       wrapHeaderText: true,
-       autoHeaderHeight: true,
-       cellClass: 'grid-cell-centered',
-       flex: 1,
-       minWidth:150,
-       //editable: true,
-     },
-     {
-       headerName: "Unit",
-       field: 'type',
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false,
-         someProperty: 'value',
-       },
-       cellClass: "grid-cell-centered",
-       minWidth:150,
-     },
-     {
-      headerName: "Start Date",
-      field: 'allocation_start_date',
-      flex: 1,
-      minWidth: 150,
-      cellRenderer: (params: any) => {
-        return this.formatDate(params.value);
-      },
-    },
-    {
-      headerName: "End Date",
-      field: 'allocation_end_date',
-      flex: 1,
-      minWidth: 150,
-      cellRenderer: (params: any) => {
-        return this.formatDate(params.value);
-      },
-    },
-     {
-       headerName: "Status",
-       field: 'status',
-       flex: 1,
-       minWidth: 150,
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
-       },
-     },
-     {
-       headerName: "Action",
-       field: 'assign_id',
-       flex: 1,
-       minWidth: 150,
-       cellRenderer: AssignCourseActionComponent,
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
-       },
-     },
-   ];
-    }
     this.loadGridData();
   }
   
@@ -301,20 +196,21 @@ export class AssignCourseComponent {
       
         
         this._lmsService.assignCourseList().subscribe((res: any) => {
-          this.rowData = res?.data.filter((item: any) => item.submit_count > 0);
+          this.rowData = (res?.data || []).filter((item: any) => item.submit_count > 0);
           this.filterData = [...this.rowData];
         });
         this.columnDefs= [
      {
-       headerName: "s.no" ,
+       headerName: "S.No" ,
        valueGetter: "node.rowIndex + 1",
        sortable: true,
        resizable: true,
        wrapHeaderText: true,
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
-       flex: 1,
-       maxWidth:85,
+       width: 70,
+       minWidth: 65,
+       maxWidth: 80,
      },
      {
        headerName: "Category",
@@ -325,8 +221,7 @@ export class AssignCourseComponent {
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
        flex: 1,
-       minWidth:150,
-       //editable: true,
+       minWidth: 110,
      },
      {
        headerName: "Course Name",
@@ -336,30 +231,21 @@ export class AssignCourseComponent {
        wrapHeaderText: true,
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
-       flex: 1,
-       minWidth:150,
-       //editable: true,
+       flex: 1.2,
+       minWidth: 120,
      },
      {
        headerName: "Unit",
        field: 'type',
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false,
-         someProperty: 'value',
-       },
        cellClass: "grid-cell-centered",
-       minWidth:150,
+       flex: 0.9,
+       minWidth: 95,
      },
      {
       headerName: "Start Date",
       field: 'allocation_start_date',
       flex: 1,
-      minWidth: 150,
+      minWidth: 105,
       cellRenderer: (params: any) => {
         return this.formatDate(params.value);
       },
@@ -368,7 +254,7 @@ export class AssignCourseComponent {
       headerName: "End Date",
       field: 'allocation_end_date',
       flex: 1,
-      minWidth: 150,
+      minWidth: 105,
       cellRenderer: (params: any) => {
         return this.formatDate(params.value);
       },
@@ -376,52 +262,44 @@ export class AssignCourseComponent {
      {
        headerName: "Status",
        field: 'status',
-       flex: 1,
-       minWidth: 150,
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
-       },
+       flex: 0.9,
+       minWidth: 95,
      },
      {
        headerName: "Action",
        field: 'assign_id',
        flex: 1,
-       minWidth: 150,
+       minWidth: 110,
        cellRenderer: AssignCourseActionComponent,
        cellRendererParams: {
          className: 'mat-blue',
          hideRequestButton: true,
          hideDetailsButton: false,
          hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
+         showCustomIcon: false,
        },
      },
    ];
+   this.gridApi?.setColumnDefs(this.columnDefs);
   }
   else if(this.status =="1"){
       this.rowData=[]
-     
-        
         this._lmsService.assignCourseList().subscribe((res: any) => {
-          this.rowData = res.data.filter((item: any) => item.submit_count == 0);
+          this.rowData = (res?.data || []).filter((item: any) => item.submit_count == 0);
           this.filterData = [...this.rowData];
         });
        this.columnDefs= [
      {
-       headerName: "s.no" ,
+       headerName: "S.No" ,
        valueGetter: "node.rowIndex + 1",
        sortable: true,
        resizable: true,
        wrapHeaderText: true,
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
-       flex: 1,
-       maxWidth:85,
+       width: 70,
+       minWidth: 65,
+       maxWidth: 80,
      },
      {
        headerName: "Category",
@@ -432,8 +310,7 @@ export class AssignCourseComponent {
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
        flex: 1,
-       minWidth:150,
-       //editable: true,
+       minWidth: 110,
      },
      {
        headerName: "Course Name",
@@ -443,30 +320,21 @@ export class AssignCourseComponent {
        wrapHeaderText: true,
        autoHeaderHeight: true,
        cellClass: 'grid-cell-centered',
-       flex: 1,
-       minWidth:150,
-       //editable: true,
+       flex: 1.2,
+       minWidth: 120,
      },
      {
        headerName: "Unit",
        field: 'type',
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false,
-         someProperty: 'value',
-       },
        cellClass: "grid-cell-centered",
-       minWidth:150,
+       flex: 0.9,
+       minWidth: 95,
      },
      {
       headerName: "Start Date",
       field: 'allocation_start_date',
       flex: 1,
-      minWidth: 150,
+      minWidth: 105,
       cellRenderer: (params: any) => {
         return this.formatDate(params.value);
       },
@@ -475,7 +343,7 @@ export class AssignCourseComponent {
       headerName: "End Date",
       field: 'allocation_end_date',
       flex: 1,
-      minWidth: 150,
+      minWidth: 105,
       cellRenderer: (params: any) => {
         return this.formatDate(params.value);
       },
@@ -483,32 +351,25 @@ export class AssignCourseComponent {
      {
        headerName: "Status",
        field: 'status',
-       flex: 1,
-       minWidth: 150,
-       cellRenderer: '',
-       cellRendererParams: {
-         className: 'mat-blue',
-         hideRequestButton: true,
-         hideDetailsButton: false,
-         hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
-       },
+       flex: 0.9,
+       minWidth: 95,
      },
      {
        headerName: "Action",
        field: 'assign_id',
        flex: 1,
-       minWidth: 150,
+       minWidth: 110,
        cellRenderer: AssignCourseActionComponent,
        cellRendererParams: {
          className: 'mat-blue',
          hideRequestButton: true,
          hideDetailsButton: false,
          hideDownloadIcon: false,
-         showCustomIcon: false, // Hide attachment icon
+         showCustomIcon: false,
        },
      },
    ];
+   this.gridApi?.setColumnDefs(this.columnDefs);
   }
   }
   formatDate(dateString: string): string {
@@ -647,11 +508,10 @@ export class AssignCourseComponent {
 
 allocateCourse(){
   const dialogRef = this.dialog.open(DialogAllocateCourseComponent, {
-width:'50%',
-height:'400px',
-maxHeight:'100vh',
-maxWidth: '100vw',
-  })
+    width: '680px',
+    maxWidth: '95vw',
+    maxHeight: '90vh',
+  });
 }
 
 

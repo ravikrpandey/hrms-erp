@@ -90,7 +90,7 @@ export class TravelRequestService {
   }
 
   documents(body: any) {
-    return this.http.post<any>(`${databaseKey}/documents`, body).pipe(
+    return this.http.post<any>(`${databaseKey}/api/v1/documents`, body).pipe(
       map((response: any) => { return response })
     );
   }

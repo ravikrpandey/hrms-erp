@@ -130,7 +130,6 @@ export class CompOffFormComponent {
     this.compForm.get('created_by')?.setValue(this.createdby);
 
     if (this.mode == 'edit') {
-      debugger
       this.comservice.updateCompOff(this.id, this.compForm.value).subscribe(
         (res: any) => {
           this.toaster.success('Record updated successfully');

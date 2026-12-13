@@ -654,6 +654,15 @@ exports.updateTask = async (req, res) => {
       req.body.reviewer_id !== undefined &&
       req.body.reviewer_id != task.reviewer_id
     ) {
+      if (req.body.reviewer_id) {
+        const validReviewer = await isProjectMember(task.project_id, req.body.reviewer_id);
+        if (!validReviewer) {
+          return res.status(400).send({
+            success: false,
+            message: "Reviewer must be an active member of this project",
+          });
+        }
+      }
       const oldReviewer = task.reviewer_name || (task.reviewer_id ? `Employee #${task.reviewer_id}` : "Not set");
       const newReviewer = req.body.reviewer_name || (req.body.reviewer_id ? `Employee #${req.body.reviewer_id}` : "Not set");
       changes.push({

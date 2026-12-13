@@ -91,6 +91,7 @@
                 <td>
                   <mat-form-field appearance="outline" style="width: 100%">
                     <input matInput type="number" [(ngModel)]="variableearningComponentList[i].fixedAllowanceAnnual"
+                      (input)="updatePercentageAmount()" (ngModelChange)="updatePercentageAmount()"
                       name="annualAmount{{ i }}" required [readonly]="isViewMode" />
                   </mat-form-field>
 
@@ -122,7 +123,8 @@
           <mat-form-field appearance="outline" style="width: 100%">
             <mat-label>Approve Salary Percentage</mat-label>
             <input matInput type="number" [(ngModel)]="componentName" name="componentName"
-              (input)="updatePercentageAmount()" required [disabled]="isViewMode" />
+              (input)="updatePercentageAmount()" (ngModelChange)="updatePercentageAmount()" required [disabled]="isViewMode" />
+            <mat-hint *ngIf="!totalAnnualAmount">Select employee(s) with variable earning components first</mat-hint>
             <mat-error *ngIf="!componentName">* This field is required</mat-error>
           </mat-form-field>
         </div>
@@ -209,7 +211,6 @@
                   <mat-form-field appearance="outline" style="width: 100%">
                     <input matInput type="number" [(ngModel)]="creditRows[i].amount"
                       [readonly]="(creditType === 'oneTime' || allotmentType ==='divideEqually')"
-                      [value]="creditType === 'oneTime' ? componentAmount : creditRows[i].amount"
                       [disabled]="isViewMode" />
                     <mat-error *ngIf="allotmentType === 'enterManually' && !row.amount">* Amount required</mat-error>
                   </mat-form-field>

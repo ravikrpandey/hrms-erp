@@ -137,7 +137,8 @@ export class GlobalMinutesComponent {
     e.stopPropagation()
     const dialogRef
       = this.dialog.open(GlobalMinutesDialogComponent, {
-        width: '30%',
+        width: '500px',
+        maxWidth: '95vw',
         data: { data: this.add_Degsignation }
       });
 

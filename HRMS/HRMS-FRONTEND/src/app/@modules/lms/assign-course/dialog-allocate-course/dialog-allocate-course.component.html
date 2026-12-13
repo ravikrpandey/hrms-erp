@@ -1,5 +1,6 @@
 <div>
-
+    <h3 mat-dialog-title class="popHead">{{ data?.id ? 'Update Course Allocation' : 'Allocate Course' }}</h3>
+    <mat-dialog-content>
     <form [formGroup]="form" class="form_set">
         <div class="row">
 
@@ -18,6 +19,7 @@
             <div class="col-xxl-6 col-lg-6 col-md-6 col-sm-6 col-12">
                 <div class="form-group mb-3">
                     <mat-form-field appearance="outline">
+                        <mat-label>Entity</mat-label>
                         <mat-select formControlName="entity_id" placeholder="Select Entity" multiple>
                             <app-search-filter [array]="entityList" [placeholder]="'Search by branch'"
                                 [searchFields]="['company_branch']" (filteredReturn)="filterEntityList = $event.data">
@@ -138,13 +140,12 @@
             <h4>Add Employe</h4>
             <mat-form-field appearance="outline">
                 <mat-label>Designation</mat-label>
-                <mat-select formControlName="employe_designation">
+                <mat-select formControlName="employe_designation" (selectionChange)="onDesignationChange($event.value)">
                     <app-search-filter [array]="roleGet" [placeholder]="'Search Role'"
                         [searchFields]="['role_master_name']" (filteredReturn)="filterRoleList = $event.data">
                     </app-search-filter>
 
-                    <mat-option *ngFor="let role of filterRoleList" [value]="role.role_master_id"
-                        (click)="onDesignationChange(role.role_master_id)">
+                    <mat-option *ngFor="let role of filterRoleList" [value]="role.role_master_id">
                         {{ role.role_master_name }}
                     </mat-option>
                 </mat-select>
@@ -181,7 +182,7 @@
 
 
                 <div class="col-xxl-2 col-lg-2 col-md-2 col-sm-2 col-12">
-                    <button class="add-button" (click)="addemploye()">Add</button>
+                    <button type="button" class="add-button" (click)="addemploye()">Add</button>
                 </div>
 
             </div>
@@ -214,15 +215,14 @@
             </div>
         </div>
     </form>
+    </mat-dialog-content>
     <mat-dialog-actions align="end" *ngIf="data?.id">
-        <button class="submit-button" style="background-color: hsl(140, 49%, 47%); " (click)="onupdate()"
-            class="mx-2">Update</button>
-        <button class="close-botton" mat-button mat-dialog-close style="float: right">Close</button>
+        <button type="button" class="submit-button mx-2" style="background-color: hsl(140, 49%, 47%);" (click)="onupdate()">Update</button>
+        <button type="button" class="close-button" mat-button mat-dialog-close style="float: right">Close</button>
     </mat-dialog-actions>
     <mat-dialog-actions align="end" *ngIf="!data?.id">
-        <button class="submit-button" (click)="onSubmit()" style="background-color: hsl(236, 52%, 58%);"
-            class="mx-2">Submit</button>
-        <button class="close-botton" mat-button mat-dialog-close style="float: right">Close</button>
+        <button type="button" class="submit-button mx-2" (click)="onSubmit()" style="background-color: hsl(236, 52%, 58%);">Submit</button>
+        <button type="button" class="close-button" mat-button mat-dialog-close style="float: right">Close</button>
     </mat-dialog-actions>
 
 </div>

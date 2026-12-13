@@ -137,6 +137,13 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'ai-assistant',
+        loadChildren: () =>
+          import('./ai-assistant/ai-assistant.module').then(
+            (m) => m.AiAssistantModule
+          ),
+      },
+      {
         path: 'reports',
         loadChildren: () =>
           import('./attendance-report/attendance-report.module').then(

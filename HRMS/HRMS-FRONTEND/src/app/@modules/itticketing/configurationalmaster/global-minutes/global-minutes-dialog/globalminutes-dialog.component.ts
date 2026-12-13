@@ -108,15 +108,19 @@ export class GlobalMinutesDialogComponent {
     );
   }
   designationSearch(e: any) {
-    const aa = e
-    let filteredVariable = this.appDesignationList2.filter((item: any) => aa.includes(item.designation_name));
-    this.appDesignationList = filteredVariable
+    const list = Array.isArray(e) ? e : (e?.data || []);
+    let filteredVariable = (this.appDesignationList2 || []).filter((item: any) =>
+      list.includes(item.designation_name) || list.some((x: any) => x?.designation_name === item.designation_name)
+    );
+    this.appDesignationList = filteredVariable;
   }
 
   departmentSearch(e: any) {
-    const aa = e
-    let filteredVariable = this.appDepartmentList2.filter((item: any) => aa.includes(item.department_name));
-    this.appDepartmentList = filteredVariable
+    const list = Array.isArray(e) ? e : (e?.data || []);
+    let filteredVariable = (this.appDepartmentList2 || []).filter((item: any) =>
+      list.includes(item.department_name) || list.some((x: any) => x?.department_name === item.department_name)
+    );
+    this.appDepartmentList = filteredVariable;
   }
 
   getByIdDesignation() {

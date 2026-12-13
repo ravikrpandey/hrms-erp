@@ -1632,15 +1632,17 @@ h6 {
 
 .new_menu_left li .sub_menu_n {
   border-radius: 0px;
-  width: 170px;
-  position: absolute;
+  width: 185px;
+  position: fixed;
   left: 65px;
-  // z-index: 99999;
+  z-index: 950;
   top: 58px;
-  overflow: hidden scroll;
-  height: calc(100vh - 80px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: calc(100vh - 58px);
   background-color: #fff;
-  // padding-bottom: 60px;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
+  padding-bottom: 24px;
 }
 
 .new_menu_left ul li span {
@@ -1784,18 +1786,19 @@ h6 {
   float: left;
   // background-color: #f2f2f2;
   background: #f3f4f6;
-  margin-top: 60px;
-  padding: 15px 20px 20px 20px;
-  min-height: calc(100vh - 80px);
+  margin-top: 64px;
+  padding: 18px 20px 24px 20px;
+  min-height: calc(100vh - 64px);
   border-radius: 10px;
-  height: calc(100vh - 80px);
+  height: calc(100vh - 64px);
+  overflow-x: auto;
   overflow-y: auto;
 
   &:has(app-timesheet) {
-    height: calc(100vh - 65px) !important;
-    max-height: calc(100vh - 65px) !important;
+    height: calc(100vh - 64px) !important;
+    max-height: calc(100vh - 64px) !important;
     min-height: 0 !important;
-    margin-top: 55px !important;
+    margin-top: 60px !important;
     padding: 6px 12px 6px 12px !important;
     overflow: hidden !important;
     display: flex !important;
@@ -2957,11 +2960,21 @@ label {
 
 .header_form .mat-mdc-text-field-wrapper {
   height: 38px !important;
+  min-height: 38px !important;
   background-color: #ffffff;
-  border: 1px solid #fafafb;
+  border: 1px solid #cbd5e1;
   border-radius: 5px;
   overflow: hidden;
-  width: 312px;
+  width: auto !important;
+  min-width: 135px;
+}
+
+.header_form .header-fy-field .mat-mdc-text-field-wrapper {
+  width: 145px !important;
+}
+
+.header_form .header-entity-field .mat-mdc-text-field-wrapper {
+  width: clamp(175px, 16vw, 240px) !important;
 }
 .handle_custome_language .lang-button {
   margin: 0px;
@@ -3339,17 +3352,39 @@ a.hash-tag-link:hover {
   width: fit-content;
 }
 
-// Angular Material CDK Overlay Fix: Ensure datepickers and popups appear in front of custom modals
+// Angular Material CDK Overlay Fix: Ensure connected dropdowns, autocompletes, and datepickers always appear in front of dialogs/modals
 .cdk-overlay-container {
-  z-index: 2500 !important;
+  z-index: 2000 !important;
 }
-.cdk-global-overlay-wrapper, .cdk-overlay-pane {
-  z-index: 2500 !important;
+.cdk-overlay-backdrop {
+  z-index: 1999 !important;
 }
-.mat-datepicker-content {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
+.cdk-global-overlay-wrapper {
+  z-index: 2000 !important;
+}
+.cdk-overlay-connected-position-bounding-box,
+.cdk-overlay-connected-position-bounding-box .cdk-overlay-pane {
+  z-index: 3000 !important;
+}
+.mat-datepicker-content,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.mat-mdc-menu-panel {
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22) !important;
   border-radius: 8px !important;
-  z-index: 2500 !important;
+  z-index: 3000 !important;
+}
+.swal2-container {
+  z-index: 3500 !important;
+}
+
+// Reusable field guidance hint style
+.field-hint-text {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #64748b;
+  margin-top: 2px;
 }
 
 // FontAwesome 6 'fa-solid' compatibility for FontAwesome 5

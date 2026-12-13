@@ -1,6 +1,6 @@
 <div class="heading_top">
-  <div class="row">
-    <div class="col-md-10">
+  <div class="row w-100 mx-0 align-items-center">
+    <div class="col-md-7 col-12">
       <h1>REPORTS</h1>
       <p>
         Leave Reports
@@ -12,13 +12,13 @@
         <span> Leave Reports By Leave Type</span>
       </p>
     </div>
-    <div class="page-title-container">
+    <div class="col-md-5 col-12 page-title-container">
       <input
         type="text"
         class="form-control search-box"
         id="filter-text-box"
         #input
-        placeholder="Search"
+        placeholder="Search by employee name, code, or leave type"
         (input)="onFilterTextBoxChanged()"
       />
       <span
@@ -35,8 +35,8 @@
 <div class="right_data_all pt-3">
   <mat-card>
     <mat-card-content>
-      <div class="row">
-        <div class="col-12 col-sm-3">
+      <div class="row g-2 align-items-start">
+        <div class="col-12 col-sm-6 col-md-3">
           <mat-form-field appearance="outline" style="width: 100%">
             <mat-label>Entity</mat-label>
             <mat-select
@@ -66,7 +66,7 @@
             >
           </mat-form-field>
         </div>
-        <div class="col-md-2">
+        <div class="col-12 col-sm-6 col-md-2">
           <mat-form-field appearance="outline" style="width: 100%">
             <mat-label>Department</mat-label>
             <mat-select
@@ -81,8 +81,6 @@
                 (filteredReturn)="filterDepartment = $event.data"
               >
               </app-search-filter>
-              <!-- <mat-checkbox (change)="selectAllDepartment($event)"
-                                [checked]="isAllSelectdepartment">Select All</mat-checkbox> -->
               <mat-option
                 *ngFor="let dept of filterDepartment"
                 [value]="dept?.dept_id"
@@ -92,19 +90,18 @@
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-2">
+        <div class="col-12 col-sm-6 col-md-3">
           <mat-form-field appearance="outline" style="width: 100%">
             <mat-label>Employee Name</mat-label>
             <mat-select
-              [(ngModel)]="selectedDepartment"
               multiple
               [(ngModel)]="employee_id"
-              (selectionChange)="checkIfAllSelected()"
+              (selectionChange)="isAllemployeeSelected = employee_id?.length === employee_data?.length"
             >
               <app-search-filter
                 [array]="employee_data"
                 [placeholder]="'Search by employee name'"
-                [searchFields]="['department_name']"
+                [searchFields]="['first_name', 'middle_name', 'last_name']"
                 (filteredReturn)="filterEmployeedata = $event.data"
               >
               </app-search-filter>
@@ -123,7 +120,7 @@
             </mat-select>
           </mat-form-field>
         </div>
-        <div class="col-md-3">
+        <div class="col-12 col-sm-6 col-md-2">
           <mat-form-field appearance="outline" style="width: 100%">
             <mat-label>Leave Type</mat-label>
             <mat-select
@@ -133,8 +130,8 @@
             >
               <app-search-filter
                 [array]="leaveMasterdata"
-                [placeholder]="'Search by employee name'"
-                [searchFields]="['department_name']"
+                [placeholder]="'Search by leave type'"
+                [searchFields]="['leave_name']"
                 (filteredReturn)="filterLeavemasterdata = $event.data"
               >
               </app-search-filter>
@@ -153,7 +150,7 @@
           </mat-form-field>
         </div>
 
-        <div class="col-12 col-sm-2" style="margin-top: 10px">
+        <div class="col-12 col-md-2" style="margin-top: 6px">
           <button (click)="triggerExport()" class="download-button">
             Search
           </button>
@@ -171,7 +168,6 @@
     [columnDefs]="columnDefs"
     [pagination]="true"
     [paginationPageSize]="10"
-    [rowData]="rowData"
     (gridReady)="onGridReady($event)"
     [rowClass]="rowClass"
   >

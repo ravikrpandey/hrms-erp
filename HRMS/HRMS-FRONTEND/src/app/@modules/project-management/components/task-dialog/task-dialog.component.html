@@ -97,7 +97,7 @@
                 (filteredReturn)="filteredProjects = $event.data"
               ></app-search-filter>
               <mat-option *ngFor="let p of filteredProjects" [value]="p.project_id">
-                {{ p.project_name }}
+                {{ p.project_name }} <span *ngIf="p.project_code" class="text-muted">({{ p.project_code }})</span>
               </mat-option>
             </mat-select>
             <div class="field-error-text" *ngIf="taskForm.get('project_id')?.invalid && taskForm.get('project_id')?.touched">
@@ -183,7 +183,8 @@
               <label class="inline-label"><i class="fas fa-user-check text-primary mr-1"></i> Reviewer <span class="required-star">*</span></label>
               <div class="inline-control-wrap">
                 <mat-select formControlName="reviewer_id" [compareWith]="compareIds" class="custom-control select-control py-0 d-flex align-items-center" [class.is-invalid]="taskForm.get('reviewer_id')?.invalid && taskForm.get('reviewer_id')?.touched" placeholder="-- Select Reviewer --" (selectionChange)="onReviewerChange($event.value)">
-                  <app-search-filter *ngIf="employees.length >= 8" [array]="employees" [searchFields]="['name', 'employee_code', 'department', 'designation']" placeholder="Search reviewer..." (filteredReturn)="filteredReviewers = $event.data"></app-search-filter>
+                  <app-search-filter *ngIf="projectAssignees.length >= 6" [array]="projectAssignees" [searchFields]="['name', 'displayText']" placeholder="Search project reviewer..." (filteredReturn)="filteredReviewers = $event.data"></app-search-filter>
+                  <mat-option *ngIf="!filteredReviewers || filteredReviewers.length === 0" disabled>Select a Project with members first</mat-option>
                   <mat-option *ngFor="let e of filteredReviewers" [value]="e.employee_id">{{ e.displayText || e.name }}</mat-option>
                 </mat-select>
                 <div class="field-error-text" *ngIf="taskForm.get('reviewer_id')?.invalid && taskForm.get('reviewer_id')?.touched">

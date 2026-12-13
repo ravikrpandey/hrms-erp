@@ -280,7 +280,7 @@
                       <input
                         #fileInput
                         type="file"
-                        accept="image/*"
+                        accept=".jpg,.jpeg,.png,.pdf,image/*"
                         multiple
                         (change)="onFileSelected($event, i, expIndex)"
                         hidden
@@ -300,21 +300,20 @@
                           <a
                             role="button"
                             [href]="
-                              fileUrl +
-                              '/uploaded_files/' +
-                              doc.get('url')?.value
+                              doc.get('url')?.value?.startsWith('http')
+                                ? doc.get('url')?.value
+                                : (fileUrl + '/' + (doc.get('url')?.value?.startsWith('uploaded_files/') ? doc.get('url')?.value : 'uploaded_files/' + doc.get('url')?.value))
                             "
                             target="_blank"
                             class="ms-2"
                           >
                             <img
                               [src]="
-                                fileUrl +
-                                '/uploaded_files/' +
-                                doc.get('url')?.value
+                                doc.get('url')?.value?.startsWith('http')
+                                  ? doc.get('url')?.value
+                                  : (fileUrl + '/' + (doc.get('url')?.value?.startsWith('uploaded_files/') ? doc.get('url')?.value : 'uploaded_files/' + doc.get('url')?.value))
                               "
-                              alt="Preview"
-                              accept="image/*"
+                              alt="Attachment"
                             /> </a
                           ><button
                             type="button"

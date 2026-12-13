@@ -1,6 +1,4 @@
-<!-- <app-wrapper [title]="'Expense Management'" [subTitle]="'Other Expense'" [subheading]="'Create Other Expense'" -->
-  [showActions]="true" [isBack]="true">
-  <div class="right_data_all">
+<div class="right_data_all">
     <mat-card style="box-shadow: none;">
       <div class="heading_neo">
         <h3>Create Other Expense</h3>
@@ -30,19 +28,17 @@
                 </mat-form-field>
               </div>
 
-              <!-- Add Button -->
-              <div class="col-md-2 col-6 mb-3 align-items-center" *ngIf="typeCheck !== 'view'">
-                <button class="mx-2" type="button" mat-raised-button color="primary"
+              <!-- Action Buttons -->
+              <div class="col-md-4 col-12 mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-md-end" *ngIf="typeCheck !== 'view'">
+                <button class="expense-action-btn" type="button" mat-raised-button color="primary"
                   (click)="showAllDetails = !showAllDetails">
-                  <i class="bi" [ngClass]="{
+                  <i class="bi me-1" [ngClass]="{
                       'bi-eye': !showAllDetails,
                       'bi-eye-slash': showAllDetails
                     }"></i>
                   {{ showAllDetails ? "Hide All Budgets" : "Show All Budgets" }}
                 </button>
-              </div>
-              <div class="col-md-2 col-6 mb-3 align-items-center" *ngIf="typeCheck !== 'view'">
-                <button type="button" mat-raised-button color="primary" (click)="addExpense()">
+                <button class="expense-action-btn" type="button" mat-raised-button color="primary" (click)="addExpense()">
                   <mat-icon>add</mat-icon> Add Expense
                 </button>
               </div>
@@ -107,7 +103,7 @@
                           <mat-icon matTooltip="Remove File" class="closeButton">remove_circle</mat-icon>
                         </div>
                         <a *ngIf="typeCheck === 'edit' || typeCheck === 'view'"
-                          [href]="fileUrl + '/uploaded_files/' + file.url" target="_blank" class="ms-2">View</a>
+                          [href]="file.url?.startsWith('http') ? file.url : (fileUrl + '/' + (file.url?.startsWith('uploaded_files/') ? file.url : 'uploaded_files/' + file.url))" target="_blank" class="ms-2">View</a>
                       </div>
                     </ng-container>
                   </div>
@@ -220,4 +216,3 @@
       </div>
     </mat-card>
   </div>
-<!-- </app-wrapper> -->

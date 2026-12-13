@@ -61,6 +61,9 @@
 
                         <mat-select formControlName="asset_category_id"
                             (selectionChange)="onCategoryChange($event.value)">
+                            <mat-option *ngIf="!assetcategorylist || assetcategorylist.length === 0" disabled>
+                                No active categories found
+                            </mat-option>
                             <mat-option *ngFor="let category of assetcategorylist" [value]="category.asset_category_id">
                                 {{ category.asset_category_name }}
                             </mat-option>
@@ -78,6 +81,9 @@
                         <mat-label>Asset Subcategory</mat-label>
 
                         <mat-select formControlName="asset_subcategory_id">
+                            <mat-option *ngIf="!filteredSubcategoryList || filteredSubcategoryList.length === 0" disabled>
+                                {{ assetmasterForm.get('asset_category_id')?.value ? 'No subcategories for selected category' : 'Select Asset Category first' }}
+                            </mat-option>
                             <mat-option *ngFor="let subcategory of filteredSubcategoryList"
                                 [value]="subcategory.asset_subcategory_id">
                                 {{ subcategory.asset_subcategory_name }}

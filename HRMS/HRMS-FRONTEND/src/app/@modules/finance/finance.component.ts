@@ -56,16 +56,14 @@ export class FinanceComponent implements OnInit{
             };
 
             if (this.router.url === '/master/finance') {
-              if (res) {
-                this.router.navigate([`master/finance/${res[0]?.menuLink}`]);
-              };
+              const targetLink = res?.[0]?.menuLink || 'cost-center';
+              this.router.navigate([`master/finance/${targetLink}`]);
             };
     
             this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: any) => {
               if (this.router.url === '/master/finance') {
-                if (res) {
-                  this.router.navigate([`master/finance/${res[0]?.menuLink}`]);
-                };
+                const targetLink = res?.[0]?.menuLink || 'cost-center';
+                this.router.navigate([`master/finance/${targetLink}`]);
               };
             });
       

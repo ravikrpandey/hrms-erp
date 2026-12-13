@@ -10,7 +10,7 @@
                 <div class="col-md-12">
                     <div class="row align-items-center">
                         <mat-form-field appearance="outline">
-                            <mat-label>Currency Name</mat-label>
+                            <mat-label>Currency Name (e.g. INR, USD)</mat-label>
                             <input matInput type="text" formControlName="Currency_Type"  [readonly]="view === 'view'"/>
                             <mat-error *ngIf="currencyForm.get('Currency_Type')?.hasError('required')">
                                 *Required!
@@ -22,19 +22,38 @@
                     </div>
                 </div>
 
-                <div class="col-md-12">
-                    <div class="row align-items-center">
-                        <mat-form-field appearance="outline">
-                            <mat-label>Rate</mat-label>
-                            <input matInput type="text" formControlName="rate"  [readonly]="view === 'view'"/>
-                            <mat-error *ngIf="currencyForm.get('rate')?.hasError('required')">
-                                *Required!
-                            </mat-error>
-                            <mat-error *ngIf="currencyForm.get('rate')?.hasError('leadingSpaces')">
-                                *No leading spaces!
-                            </mat-error>
-                        </mat-form-field>
-                    </div>
+                <div class="col-md-6 col-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Rate (e.g. 1.00000)</mat-label>
+                        <input matInput type="text" formControlName="rate"  [readonly]="view === 'view'"/>
+                        <mat-error *ngIf="currencyForm.get('rate')?.hasError('required')">
+                            *Required!
+                        </mat-error>
+                        <mat-error *ngIf="currencyForm.get('rate')?.hasError('leadingSpaces')">
+                            *No leading spaces!
+                        </mat-error>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-md-6 col-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Symbol (e.g. ₹, $)</mat-label>
+                        <input matInput type="text" formControlName="symbols" placeholder="Auto-filled if blank" [readonly]="view === 'view'"/>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-md-6 col-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Word Symbol (e.g. Rupees)</mat-label>
+                        <input matInput type="text" formControlName="word_symbols" placeholder="Auto-filled if blank" [readonly]="view === 'view'"/>
+                    </mat-form-field>
+                </div>
+
+                <div class="col-md-6 col-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Unit / Fraction (e.g. Rupee / Paise)</mat-label>
+                        <input matInput type="text" formControlName="currency_unit" placeholder="Optional" [readonly]="view === 'view'"/>
+                    </mat-form-field>
                 </div>
             </div>
         </div>

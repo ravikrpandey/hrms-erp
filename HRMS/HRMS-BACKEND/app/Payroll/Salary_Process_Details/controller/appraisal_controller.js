@@ -85,7 +85,7 @@ exports.getall_employee_for_appraisal = async (req, res) => {
 
 exports.send_appraisal_approval = async (req, res) => {
     try {
-        const { employee_id, workflow_type, login_id, entity_id, financial_year_id, salary_type, appraisal_type, appraisal_mode, appraisal_comp_type, appraisal_percentage, appraisal_amount }
+        const { employee_id, workflow_type, login_id, entity_id, financial_year_id, salary_type, appraisal_type, appraisal_mode, appraisal_comp_type, appraisal_percentage, appraisal_amount, salary_apply_date }
             = req.body;
         // return res.end
 
@@ -129,6 +129,7 @@ exports.send_appraisal_approval = async (req, res) => {
                 appraisal_comp_type: appraisal_comp_type,
                 appraisal_percentage: appraisal_percentage,
                 appraisal_amount: appraisal_amount,
+                salary_apply_date: salary_apply_date || null,
             });
 
             const getLevels = await db.Work_Flow_range.findAll({

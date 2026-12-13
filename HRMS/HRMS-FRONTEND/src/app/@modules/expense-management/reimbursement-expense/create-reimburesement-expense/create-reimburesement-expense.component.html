@@ -1,11 +1,4 @@
-<!-- <app-wrapper
-  [title]="'Expense Management'"
-  [subTitle]="'Reimbursement Expense'"
-  [subheading]="'Create Reimbursement Expense'"
-  [showActions]="true"
-  [isBack]="true" -->
->
-  <div class="right_data_all">
+<div class="right_data_all">
     <mat-card style="box-shadow: none">
       <div class="heading_neo"> 
         <h3>Create Reimbursement Expense</h3>
@@ -52,17 +45,17 @@
                 </mat-form-field>
               </div> -->
 
-              <!-- Add Button -->
-              <div class="col-md-2 col-6 mb-3 align-items-center justify-content-end">
+              <!-- Action Buttons -->
+              <div class="col-md-8 col-12 mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-md-end">
                 <button
-                  class="mx-2"
+                  style="white-space: nowrap; min-height: 38px; height: auto;"
                   type="button"
                   mat-raised-button
                   color="primary"
                   (click)="showAllDetails = !showAllDetails"
                 >
                   <i
-                    class="bi"
+                    class="bi me-1"
                     [ngClass]="{
                       'bi-eye': !showAllDetails,
                       'bi-eye-slash': showAllDetails
@@ -70,12 +63,9 @@
                   ></i>
                   {{ showAllDetails ? "Hide All Budgets" : "Show All Budgets" }}
                 </button>
-              </div>
-              <div
-                class="col-md-2 col-6 mb-3 align-items-center justify-content-end"
-                *ngIf="typeCheck !== 'view'"
-              >
                 <button
+                  *ngIf="typeCheck !== 'view'"
+                  style="white-space: nowrap; min-height: 38px; height: auto;"
                   type="button"
                   mat-raised-button
                   color="primary"
@@ -181,7 +171,9 @@
                         <a
                           role="button"
                           [href]="
-                            fileUrl + '/uploaded_files/' + doc.get('url')?.value
+                            doc.get('url')?.value?.startsWith('http')
+                              ? doc.get('url')?.value
+                              : (fileUrl + '/' + (doc.get('url')?.value?.startsWith('uploaded_files/') ? doc.get('url')?.value : 'uploaded_files/' + doc.get('url')?.value))
                           "
                           target="_blank"
                           class="ms-2"

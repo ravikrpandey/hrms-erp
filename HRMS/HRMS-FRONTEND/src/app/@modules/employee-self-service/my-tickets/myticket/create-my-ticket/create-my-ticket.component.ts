@@ -194,62 +194,42 @@ export class CreateMyTicketComponent {
     this.setCategoriesForDepartment(selectedDeptId);
   }
   setCategoriesForDepartment(departmentId: number) {
-    console.log(this.data)
-    const filteredCategories = this.data.filter((item: any) => item.MASTER_DEPARTMENT.dept_id === departmentId);
-    console.log(filteredCategories)
-
+    const filteredCategories = (this.data || []).filter((item: any) => item?.MASTER_DEPARTMENT?.dept_id === departmentId);
     this.categories = filteredCategories;
-    console.log('Filtered categories for department:', this.categories);
-
-
   }
   employeData() {
     let entity_id = localStorage.getItem("selectedEntityId");
-    this.$helpdeskService.employeList(entity_id).subscribe((res: any) => {
-      this.employeList = res.data;
+    this.$helpdeskService.employeList({ entity_id }).subscribe((res: any) => {
+      this.employeList = res?.data || [];
     })
   }
   onSubmit() {
     if (this.id) {
-      let payload = {
+      const payload = {
         ...this.myTicketForm.value,
         created_by: this.loginUserDetails?.employee_id
-      }
-      if (this.myTicketForm.value === "self") {
-        payload = {
-          ...this.myTicketForm.value,
-          created_by: this.loginUserDetails?.employee_id
-        }
-      }
+      };
       this.$helpdeskService.updateTicket(this.id, payload).subscribe((res: any) => {
-
-        console.log('Ticket created successfully:', res);
-        if (res.status === 'success') {
-          this.toaster.success("success");
+        if (res.status === 'success' || res.code === 200) {
+          this.toaster.success(res.message || "Ticket updated successfully");
           this.$router.navigate(['/master/ess/my-tickets']);
         }
       })
     } else {
       if (this.myTicketForm.valid) {
-        let payload = {
+        const payload = {
           ...this.myTicketForm.value,
           created_by: this.loginUserDetails?.employee_id
-        }
-        if (this.myTicketForm.value === "self") {
-          payload = {
-            ...this.myTicketForm.value,
-            created_by: this.loginUserDetails?.employee_id
-          }
-        }
+        };
         this.$helpdeskService.createTicket(payload).subscribe((res: any) => {
-
-          console.log('Ticket created successfully:', res);
-          if (res.status === 'success') {
-            this.toaster.success("success");
+          if (res.status === 'success' || res.code === 200) {
+            this.toaster.success(res.message || "Ticket created successfully");
             this.$router.navigate(['/master/ess/my-tickets']);
           }
         })
-
+      } else {
+        this.myTicketForm.markAllAsTouched();
+        this.toaster.error('Please fill all required ticket fields');
       }
     }
   }

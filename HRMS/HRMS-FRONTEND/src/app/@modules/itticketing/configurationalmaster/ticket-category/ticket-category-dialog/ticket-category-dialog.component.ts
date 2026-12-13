@@ -72,11 +72,13 @@ export class TicketCategoryDialogComponent {
     this.editDesignation = this.data.edit;
     this.visibility = this.data.view;
     this.getDepartmentData();
-    this._helpDeskService.getUniquecategoryCode().subscribe((res: any) => {
-      this.ticketCategory.patchValue({
-        categoryCode: res.data.categoryCode,
+    if (!this.id) {
+      this._helpDeskService.getUniquecategoryCode().subscribe((res: any) => {
+        this.ticketCategory.patchValue({
+          categoryCode: res?.data?.categoryCode,
+        });
       });
-    });
+    }
   }
 
   getDepartmentData() {
@@ -108,37 +110,50 @@ export class TicketCategoryDialogComponent {
 
 
   onSubmitForm() {
+    if (this.ticketCategory.invalid) {
+      this.ticketCategory.markAllAsTouched();
+      this.toaster.error('Please fill all required fields');
+      return;
+    }
     this._commonService?.showLoader();
     this._helpDeskService
       .saveDataTicketcategoryMaster(this.ticketCategory.value)
       .subscribe(
         (res: any) => {
-          console.log('res', res);
-          this.toaster.success('Tikcet Category Saved Successfully');
-          this.dialog.close();
+          this._commonService?.hideLoader();
+          this.toaster.success('Ticket Category Saved Successfully');
+          this.dialog.close(true);
+          this.reloadCurrentRoute();
         },
         (error: any) => {
-          this.toaster.error('Something went Wrong!');
+          this._commonService?.hideLoader();
+          this.toaster.error(error?.error?.message || 'Something went Wrong!');
         }
       );
-    window.location.reload();
   }
 
 
   onUpdateForm() {
+    if (this.ticketCategory.invalid) {
+      this.ticketCategory.markAllAsTouched();
+      this.toaster.error('Please fill all required fields');
+      return;
+    }
+    this._commonService?.showLoader();
     this._helpDeskService
       .TicketCategoryUpdate(this.id, this.ticketCategory.value)
       .subscribe(
         (res: any) => {
-          console.log('res', res);
-          this.toaster.success('Tikcet Category Saved Successfully');
-          this.dialog.close();
+          this._commonService?.hideLoader();
+          this.toaster.success('Ticket Category Updated Successfully');
+          this.dialog.close(true);
+          this.reloadCurrentRoute();
         },
         (error: any) => {
-          this.toaster.error('Something went Wrong!');
+          this._commonService?.hideLoader();
+          this.toaster.error(error?.error?.message || 'Something went Wrong!');
         }
       );
-    window.location.reload();
   }
   
 }

@@ -47,18 +47,14 @@ export class AssetAllotment {
               this.lead.setModule(res);
             };
 
-            if (this.router.url === '/master/entity') {
-              if (res) {
-                this.router.navigate([`master/entity/${res[0]?.menuLink}`]);
-              };
-            };
+            if (this.router.url === '/master/asset-management') {
+              this.router.navigate(['/master/asset-management/asset-allotment-component']);
+            }
 
             this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: any) => {
-              if (this.router.url === '/master/entity') {
-                if (res) {
-                  this.router.navigate([`master/entity/${res[0]?.menuLink}`]);
-                };
-              };
+              if (this.router.url === '/master/asset-management') {
+                this.router.navigate(['/master/asset-management/asset-allotment-component']);
+              }
             });
 
           })

@@ -61,10 +61,12 @@ export class CityMasterDialogComponent {
           states_id : response.data?.states_id,
         }
       )
-      this.getStateId = response.data?.states_id
-      })
-      this._configurationalmasterService.getByIdState(this.getStateId).subscribe((response:any)=>{
-      this.StateDataList = response.data[0];
+      this.getStateId = response.data?.states_id;
+      if (this.getStateId) {
+        this._configurationalmasterService.getByIdState(this.getStateId).subscribe((stateRes: any) => {
+          this.StateDataList = stateRes?.data?.[0];
+        });
+      }
       })
 
     }

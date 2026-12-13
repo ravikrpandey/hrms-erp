@@ -75,14 +75,22 @@ export class TaskDialogComponent implements OnInit, OnChanges, AfterViewChecked 
 
   syncFilterLists(): void {
     const rawProjects = Array.isArray(this.projects) ? this.projects : [];
-    this.filteredProjects = rawProjects.filter(p => p.status !== 'Completed' && p.status !== 'Cancelled');
-    this.filteredReviewers = Array.isArray(this.employees) ? [...this.employees] : [];
+    const seenProjects = new Set<string>();
+    this.filteredProjects = rawProjects
+      .filter(p => p.status !== 'Completed' && p.status !== 'Cancelled')
+      .filter(p => {
+        const key = `${(p.project_name || '').trim().toLowerCase()}|${(p.project_code || '').trim().toLowerCase()}`;
+        if (seenProjects.has(key) && !p.project_code) return false;
+        seenProjects.add(key);
+        return true;
+      });
     
     const activePId = this.taskForm?.get('project_id')?.value || this.projectId;
     if (activePId) {
       this.loadProjectAssignees(activePId);
     } else {
       this.filteredAssignees = [];
+      this.filteredReviewers = [];
     }
   }
 
@@ -257,16 +265,31 @@ export class TaskDialogComponent implements OnInit, OnChanges, AfterViewChecked 
           }
           this.projectAssignees = list;
           this.filteredAssignees = [...list];
+          this.filteredReviewers = [...list];
 
           const currAssignee = this.taskForm.get('assigned_to_id')?.value;
           if (currAssignee && !seen.has(Number(currAssignee))) {
             this.taskForm.patchValue({ assigned_to_id: null, assigned_to_name: '', assigned_to_email: '' });
+          }
+
+          const currReviewer = this.taskForm.get('reviewer_id')?.value;
+          if (currReviewer && !seen.has(Number(currReviewer))) {
+            if (prj.project_manager_id) {
+              this.taskForm.patchValue({
+                reviewer_id: prj.project_manager_id,
+                reviewer_name: prj.project_manager_name,
+                reviewer_email: prj.project_manager_email
+              });
+            } else {
+              this.taskForm.patchValue({ reviewer_id: null, reviewer_name: '', reviewer_email: '' });
+            }
           }
         }
       },
       error: () => {
         this.projectAssignees = [];
         this.filteredAssignees = [];
+        this.filteredReviewers = [];
       }
     });
   }
@@ -321,15 +344,11 @@ export class TaskDialogComponent implements OnInit, OnChanges, AfterViewChecked 
       this.taskForm.patchValue({
         project_name: selected.project_name,
         milestone_id: null,
-        milestone_name: ''
+        milestone_name: '',
+        reviewer_id: selected.project_manager_id || null,
+        reviewer_name: selected.project_manager_name || '',
+        reviewer_email: selected.project_manager_email || ''
       });
-      if (!this.taskForm.get('reviewer_id')?.value && selected.project_manager_id) {
-        this.taskForm.patchValue({
-          reviewer_id: selected.project_manager_id,
-          reviewer_name: selected.project_manager_name,
-          reviewer_email: selected.project_manager_email
-        });
-      }
     }
     this.loadProjectAssignees(pId);
     this.loadProjectMilestones(pId);
@@ -352,7 +371,8 @@ export class TaskDialogComponent implements OnInit, OnChanges, AfterViewChecked 
   }
 
   onReviewerChange(empId: any): void {
-    const selected = this.employees.find(e => e.employee_id == empId);
+    const selected = this.projectAssignees.find(e => e.employee_id == empId) ||
+                     this.employees.find(e => e.employee_id == empId);
     if (selected) {
       this.taskForm.patchValue({
         reviewer_name: selected.name,

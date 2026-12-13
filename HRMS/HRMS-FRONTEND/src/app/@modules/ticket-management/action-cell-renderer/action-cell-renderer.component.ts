@@ -24,20 +24,23 @@ export class ActionCellRenderer {
   singleData: any;
   agInit(params: any): void {
     this.params = params;
-    console.log('ActionCellRenderer params:', this.params);
-    console.log('Context:', this.params.context);
-    debugger
     this.singleData = params.data;
   }
 
   openAction(): void {
     const dialogRef = this.dialog.open(ModalContentComponentComponent, {
-      width: '40%',
+      width: '500px',
+      maxWidth: '95vw',
       data: { value: this.singleData },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      console.log('Modal closed with result:', result);
+      if (result) {
+        const currentUrl = this.route.url;
+        this.route.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+          this.route.navigate([currentUrl]);
+        });
+      }
     });
   }
 

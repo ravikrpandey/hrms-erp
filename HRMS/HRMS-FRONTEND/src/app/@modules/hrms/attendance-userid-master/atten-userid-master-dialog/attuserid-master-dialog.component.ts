@@ -59,7 +59,7 @@ export class AttUseridMasterDialogComponent {
     private activeroute: ActivatedRoute,
     private entityService: EntityMasterService,
     private employeeService: EmpRegistrationService,
-    public dialog: MatDialogRef<AttendanceUserIDService>,
+    public dialog: MatDialogRef<AttUseridMasterDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
     console.log(data);
@@ -89,19 +89,18 @@ export class AttUseridMasterDialogComponent {
     this.AttendanceUserIDService.get_userID_details(data).subscribe(
       (res: any) => {
         this.user_details = res?.data[0];
-        this.getEmployeeData(this.user_details?.entity_id);
         if (this.user_details?.wfh_tool_id) {
           this.selectWorkFormHome({ checked: true });
         }
         this.AttendanceUserForm.patchValue({
           entity_id: this.user_details?.entity_id,
-          employee_id: this.user_details?.employee_id,
           de_user_id: this.user_details?.de_user_id,
           device_id: this.user_details?.device_id,
           job_type: this.user_details?.job_type,
           wfh_tool_id: this.user_details?.wfh_tool_id,
           serial_no: this.user_details?.serial_no,
         });
+        this.getEmployeeData(this.user_details?.entity_id, this.user_details?.employee_id);
       }
     );
   }
@@ -125,21 +124,32 @@ export class AttUseridMasterDialogComponent {
   }
 
   getAllData: any;
-  filterEmployeeName: any;
-  getEmployeeData(e: any) {
+  filterEmployeeName: any[] = [];
+  getEmployeeData(e: any, preselectedEmployeeId?: any) {
     this.AttendanceUserForm.patchValue({ employee_id: null });
     this.getAllData = [];
-    let entity_id = e.value ? e.value : e;
+    this.filterEmployeeName = [];
+    const entity_id = e?.value ? e.value : e;
+    if (!entity_id) {
+      return;
+    }
     this.employeeService.getemployeeListData(entity_id).subscribe(
       (res: any) => {
-        this.getAllData = res.data;
+        this.getAllData = res?.data || [];
         this.filterEmployeeName = [...this.getAllData];
-        this.employeeData = this.getAllData.map((res: any) => res.first_name);
+        this.employeeData = this.getAllData.map((item: any) => item.first_name);
         this.employeeData2 = this.getAllData;
+        if (preselectedEmployeeId) {
+          this.AttendanceUserForm.patchValue({ employee_id: preselectedEmployeeId });
+        }
       },
       (err) => {
-        console.log(err.error.code, 'No User found.');
-        this.toast.error(err.error.message);
+        this.getAllData = [];
+        this.filterEmployeeName = [];
+        this.employeeData = [];
+        this.employeeData2 = [];
+        console.log(err?.error?.code, 'No User found.');
+        this.toast.warning(err?.error?.message || 'No active employees found for this entity.');
       }
     );
   }
@@ -198,9 +208,6 @@ export class AttUseridMasterDialogComponent {
     this.AttendanceUserIDService.Create_device_user(this.payload).subscribe(
       (res: any) => {
         this.toast.success(res.message);
-        this.route.navigate([
-          'master/itticket/configurational-master/department',
-        ]);
         this.confirmDialog();
         this.reloadCurrentRoute();
       },

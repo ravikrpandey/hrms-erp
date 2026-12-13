@@ -9,13 +9,17 @@ exports.createApprisalDuration = async (req, res) => {
     try {
         const { period, effective_after } = req.body;
 
+        if (!period || effective_after === undefined || effective_after === null || effective_after === '') {
+            return res.status(400).send({ code: 400, message: "Period and Effective After are required." });
+        }
+
             let isExist = await appraisalDuration.findOne({where: {period, effective_after, isDeleted: false}})
             if(isExist) {
                return res.status(400).send({code: 400, message: "Appraisal data already exist!" }) 
             }
 
             await appraisalDuration.update(
-                { status: 'Inactive'},
+                { status: 'INACTIVE'},
                 { where: {} }
             );
 
@@ -75,6 +79,9 @@ exports.getByIdAppraisalDuration = async (req, res) => {
 exports.editAppraisalDuration = async (req, res) => {
     try {
         const id = req.params.id;
+        if (!req.body.period || req.body.effective_after === undefined || req.body.effective_after === null || req.body.effective_after === '') {
+            return res.status(400).send({ code: 400, message: "Period and Effective After are required." });
+        }
         const conflictingData = await appraisalDuration.findOne({ 
             where: { 
                 id: {[Op.ne]: id } ,

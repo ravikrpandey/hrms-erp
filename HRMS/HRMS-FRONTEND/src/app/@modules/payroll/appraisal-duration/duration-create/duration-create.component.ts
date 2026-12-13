@@ -1,5 +1,5 @@
 import { Component , Inject } from '@angular/core';
-import { FormBuilder, FormControl } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -28,22 +28,19 @@ labelName:any;
    this.allData=data;
 
     this.remarksForm= this.fb.group({
-      effective_after: new FormControl(null),
-      period: new FormControl(null),
-    
-
-
-
+      effective_after: new FormControl(null, [Validators.required, Validators.min(0)]),
+      period: new FormControl(null, [Validators.required]),
     })
   }
   ngOnInit():void {
     if(this.allData?.status){
-this.labelName="Update"
+      this.labelName="Update"
     }else{
-this.labelName="Submit"
-
+      this.labelName="Submit"
     }
-    this.getByDuration()
+    if (this.allData?.item?.id) {
+      this.getByDuration();
+    }
   }
   getByDuration(){
     this._payrollService.getByAppraisalDuration(this.allData?.item?.id).subscribe((res:any)=>{
@@ -61,6 +58,11 @@ this.labelName="Submit"
     this.dialog.close();
   }
   submitForm(){
+    if (this.remarksForm.invalid) {
+      this.remarksForm.markAllAsTouched();
+      this.toast.error('Please select Period and enter Effective after');
+      return;
+    }
     let val=this.remarksForm.value;
     console.log(val,'valll');
 

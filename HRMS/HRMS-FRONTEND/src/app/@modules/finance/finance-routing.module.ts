@@ -17,6 +17,13 @@ const routes: Routes = [
             (m) => m.CostCenterModule
           ),
       },
+      {
+        path: 'advance-booking',
+        loadChildren: () =>
+          import('./bookadvance/bookadvance.module').then(
+            (m) => m.BookadvanceModule
+          ),
+      },
       
     ]
   }

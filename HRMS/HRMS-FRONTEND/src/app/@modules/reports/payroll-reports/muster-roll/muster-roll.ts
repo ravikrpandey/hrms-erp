@@ -400,9 +400,15 @@ export class MusterRoll {
     this.$miscellaneous.getAllActivefinancial_year().subscribe(
       (res: any) => {
         this.financialYearList = res?.data || [];
-        this.financialYearList.forEach((item: any) => {
-          item.financial_year = item.financial_year;
-        });
+        const activeFyId = localStorage.getItem('financial_id');
+        const matchedFy = this.financialYearList.find(
+          (item: any) => String(item.id) === String(activeFyId)
+        );
+        if (matchedFy?.financial_year) {
+          this.selectedYear = matchedFy.financial_year;
+        } else if (this.financialYearList.length > 0) {
+          this.selectedYear = this.financialYearList[0].financial_year;
+        }
       },
       (err) => {
         console.error('Error fetching financial years', err);

@@ -280,12 +280,11 @@ export class PendingPaySlipComponent {
             //   return row
             // })
             // console.log("}}}}}",this.rowData)
-            let tempList = res.data?.filter((elem: any) => elem?.pay_slip_status === null);
+            let tempList = res.data?.filter((elem: any) => elem?.pay_slip_status === null) || [];
             this.rowData = tempList;
-            console.log("}}}}}}}",this.rowData)
           }
         }, err => {
-          // this._commonService?.hideLoader()
+          this.rowData = [];
           console.log(err)
         })
       } catch (err) {
@@ -302,12 +301,15 @@ export class PendingPaySlipComponent {
     financialYearList: any = [];
     financialYearObj: any;
     getFinancialYear() {
-      
       this.$miscellaneous.getAllActivefinancial_year().subscribe((res) => {
         if (res) {
-          this.financialYearList = res?.data;
-          this.financialYearList?.map((item: any) => item.financial_year = item?.financial_year)
-          this.financialYearObj = this.financialYearList?.find((elem: any) => elem?.id == this.financial_id)
+          this.financialYearList = res?.data || [];
+          this.financialYearObj = this.financialYearList?.find((elem: any) => String(elem?.id) == String(this.financial_id));
+          if (this.financialYearObj?.financial_year) {
+            this.selectedYear = this.financialYearObj.financial_year;
+          } else if (this.financialYearList.length > 0) {
+            this.selectedYear = this.financialYearList[0].financial_year;
+          }
         }
       })
     }
@@ -317,14 +319,12 @@ export class PendingPaySlipComponent {
     }
   
     handleSubmit() {
-      
-      // try {
-      //   if (!this.selectedMonth) {
-      //     return this.toaster.error('Month field is required');
-      //   }
-      //   if (!this.selectedLeadList?.length) {
-      //     return this.toaster.error('Select at least one employee');
-      //   }
+        if (!this.selectedMonth) {
+          return this.toaster.error('Month field is required');
+        }
+        if (!this.selectedLeadList?.length) {
+          return this.toaster.error('Select at least one employee to process salary');
+        }
         let req = {
           employee_id: this.loginUserDetails?.employee_id,
           entity_id: this.entity_id,

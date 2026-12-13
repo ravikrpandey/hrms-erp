@@ -294,9 +294,13 @@ export class AssetMaster {
   openDialog() {
     const dialogRef = this.dialog.open(AssetMasterDialog, {
       data: { assetmaster: 'add_assetmaster' },
-      width: '30%',
+      width: '620px',
+      maxWidth: '95vw',
     });
     dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.reloadCurrentRoute();
+      }
     });
   }
 

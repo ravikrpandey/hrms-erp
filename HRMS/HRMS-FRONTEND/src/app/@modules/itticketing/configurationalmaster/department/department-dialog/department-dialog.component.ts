@@ -261,7 +261,7 @@ export class DepartmentDialogComponent {
 
 
   getListBranchSetup() {
-    this._configurationalMasterService.getListBranchSetup(this.entityId).subscribe({
+    this._configurationalMasterService.getListBranchSetup(this.entity_id).subscribe({
       next: (res: any) => {
         if (res?.data) {
           this.locationList = res.data;

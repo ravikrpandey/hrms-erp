@@ -1284,6 +1284,7 @@ exports.updateAssignedCourse = async (req, res) => {
   try {
     const id = parseInt(req.params.assign_id);
     const {
+      entity_id,
       type,
       startDate,
       endDate,
@@ -1304,13 +1305,17 @@ exports.updateAssignedCourse = async (req, res) => {
       });
     }
 
-    await assignedCourse.update({
+    const updatePayload = {
       startDate,
       endDate,
       course_id,
       category,
       type,
-    });
+    };
+    if (entity_id !== undefined) {
+      updatePayload.entity_id = entity_id;
+    }
+    await assignedCourse.update(updatePayload);
 
     if (type === "designation") {
       await db.lms_assign_designation.destroy({ where: { assign_id: id } });

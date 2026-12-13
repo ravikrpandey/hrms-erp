@@ -47,18 +47,14 @@ export class DocumentManagementSystem {
               this.lead.setModule(res);
             };
 
-            if (this.router.url === '/master/entity') {
-              if (res) {
-                this.router.navigate([`master/entity/${res[0]?.menuLink}`]);
-              };
-            };
+            if (this.router.url === '/master/document-management-system') {
+              this.router.navigate(['/master/document-management-system/document-management']);
+            }
 
             this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: any) => {
-              if (this.router.url === '/master/entity') {
-                if (res) {
-                  this.router.navigate([`master/entity/${res[0]?.menuLink}`]);
-                };
-              };
+              if (this.router.url === '/master/document-management-system') {
+                this.router.navigate(['/master/document-management-system/document-management']);
+              }
             });
 
           })
